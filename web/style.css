@@ -22,3 +22,9 @@ code,pre{font: .88rem/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;o
 @media(max-width:350px){.local{display:none}#theme{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 @media(forced-colors:active){button[aria-pressed=true],.switch :checked+span{outline:2px solid Highlight;outline-offset:-4px}}
+
+.import-controls{margin:12px 0 6px}.import-controls input[type=file]{display:block;width:100%;margin-top:6px;min-height:48px;padding:9px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}.import-controls input::file-selector-button{font:inherit;margin-right:8px;color:var(--ink);background:var(--soft);border:1px solid var(--edge);border-radius:4px;padding:3px 6px}#recording-status{min-height:1.5em}#recordings{margin-bottom:8px}
+
+#live-settings{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+#live-settings input[type=text]{display:block;width:100%;height:48px;margin-top:6px;padding:10px 14px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+#job-label{display:block;margin-top:14px;color:var(--sub);font-weight:650}#job-progress{display:block;width:100%;height:16px;margin:8px 0 14px;accent-color:var(--accent)}

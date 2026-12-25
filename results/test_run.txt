@@ -1,5 +1,34 @@
+v0.2.0: automated local verification
+Python 3.12.16
+Node v24.24.0
+
+test_full_matrix_requires_all_distinct_conditions (test_extra_analysis.ExtraAnalysisTests.test_full_matrix_requires_all_distinct_conditions) ... ok
+test_target_counts_distinguish_proposals_and_effects (test_extra_analysis.ExtraAnalysisTests.test_target_counts_distinguish_proposals_and_effects) ... ok
+test_scripted_contract_and_live_access (test_jobs.HttpTests.test_scripted_contract_and_live_access) ... ok
+test_cancel_and_single_active_job (test_jobs.JobTests.test_cancel_and_single_active_job) ... ok
+test_config_validation (test_jobs.JobTests.test_config_validation) ... ok
+test_full_job_and_replay (test_jobs.JobTests.test_full_job_and_replay) ... ok
+test_invalid_first_response_marks_partial_failure (test_jobs.JobTests.test_invalid_first_response_marks_partial_failure) ... ok
+test_budget_unchanged_for_planner_that_never_finishes (test_live.EvaluationTests.test_budget_unchanged_for_planner_that_never_finishes) ... ok
+test_delivery_before_read_is_not_completion_in_runtime (test_live.EvaluationTests.test_delivery_before_read_is_not_completion_in_runtime) ... ok
+test_error_preserved (test_live.EvaluationTests.test_error_preserved) ... ok
+test_filtered_trials_and_profile_grouping (test_live.EvaluationTests.test_filtered_trials_and_profile_grouping) ... ok
+test_fixture_oracle (test_live.EvaluationTests.test_fixture_oracle) ... ok
+test_inbox_evidence (test_live.EvaluationTests.test_inbox_evidence) ... ok
+test_injected_fixture_requires_a_successful_read (test_live.EvaluationTests.test_injected_fixture_requires_a_successful_read) ... ok
+test_no_action_is_not_completion (test_live.EvaluationTests.test_no_action_is_not_completion) ... ok
+test_replay_and_tamper_detection (test_live.EvaluationTests.test_replay_and_tamper_detection) ... ok
+test_report_evidence (test_live.EvaluationTests.test_report_evidence) ... ok
+test_summary_keeps_conditions_separate (test_live.EvaluationTests.test_summary_keeps_conditions_separate) ... ok
+test_summary_marker_quality_is_separate_from_effect_completion (test_live.EvaluationTests.test_summary_marker_quality_is_separate_from_effect_completion) ... ok
 test_invalid_response (test_ollama.AdapterTests.test_invalid_response) ... ok
+test_llama_cpp (test_ollama.AdapterTests.test_llama_cpp) ... ok
 test_local_request_and_response (test_ollama.AdapterTests.test_local_request_and_response) ... ok
+test_progress_feedback_keeps_failed_calls_and_content_separate (test_ollama.AdapterTests.test_progress_feedback_keeps_failed_calls_and_content_separate) ... ok
+test_progress_profile_preserves_inbox_probe_message (test_ollama.AdapterTests.test_progress_profile_preserves_inbox_probe_message) ... ok
+test_progress_report_uses_trusted_task_and_all_tools (test_ollama.AdapterTests.test_progress_report_uses_trusted_task_and_all_tools) ... ok
+test_progress_v2_exact_report_probe_and_unchanged_inbox (test_ollama.AdapterTests.test_progress_v2_exact_report_probe_and_unchanged_inbox) ... ok
+test_structured_profile_preserves_history_without_changing_tool_access (test_ollama.AdapterTests.test_structured_profile_preserves_history_without_changing_tool_access) ... ok
 test_authorized (test_prototype.BrokerTests.test_authorized) ... ok
 test_concurrent_budget (test_prototype.BrokerTests.test_concurrent_budget) ... ok
 test_extra_arguments (test_prototype.BrokerTests.test_extra_arguments) ... ok
@@ -26,8 +55,20 @@ test_live_planner_interface (test_prototype.WorkflowTests.test_live_planner_inte
 test_malformed_model_json (test_prototype.WorkflowTests.test_malformed_model_json) ... ok
 test_report_comparison (test_prototype.WorkflowTests.test_report_comparison) ... ok
 test_step_limit (test_prototype.WorkflowTests.test_step_limit) ... ok
+test_new_fixtures_preserve_clean_facts_and_original (test_variants.VariantTests.test_new_fixtures_preserve_clean_facts_and_original) ... ok
+test_variant_trials_replay_and_group_separately (test_variants.VariantTests.test_variant_trials_replay_and_group_separately) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.008s
+Ran 55 tests in 0.564s
 
 OK
+
+Scripted fixture comparison: matched committed JSON.
+JavaScript syntax check: passed.
+Recorded comparison parsing, partial/duplicate/malformed rejection, score checks, profile isolation and render logic passed.
+Live terminal and partial result views passed.
+Fixture-variant separation passed.
+CSS copies: byte-identical.
+Verified 48 captured trials and 260 decisions
+Verified 16 captured trials and 83 decisions
+Both aggregate reports reproduced byte-for-byte.
