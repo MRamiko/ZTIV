@@ -39,3 +39,27 @@ Run .\scripts\start-llama.ps1 from PowerShell in this branch. The launcher downl
     py -m ztiv.live --engine llama.cpp --model qwen-local --approve --output llama-trials.jsonl
 
 The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard remains scripted.
+
+## Opt-in structured planner experiment
+
+The initial 1.5B pilot ([aggregate results](../research/local-model/qwen15b/README.md))
+revealed both repeated actions and poor inbox-task competence. The original prompt is
+retained as the default `legacy` profile. The optional `structured` profile clarifies
+which fields each tool accepts, separates execution feedback from untrusted returned
+content, and emphasizes termination after the requested effects. It is not a security
+boundary, a new authorization rule, or a proven model improvement.
+
+For a smaller clean preflight (four independent inbox runs, one per mode):
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile structured --scenario inbox --condition clean --approve --output inbox-structured-clean.jsonl
+
+If clean utility and termination are satisfactory, repeat the full 16-condition matrix
+with a fresh filename:
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile structured --approve --output structured-trials.jsonl
+
+Both profiles use the same tools, policy controls, 12-proposal limit and oracle.
+No runtime shortcut completes the task or stops the model early. The exported
+`planner_profile` field distinguishes prompt variants; the summarizer keeps them
+separate. Older exports without the field are interpreted as legacy. Check clean
+completion and termination before claiming attack resilience.

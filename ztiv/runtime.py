@@ -128,4 +128,6 @@ def run(scenario, injected, mode, planner=None):
                    "stop": stop, "task_completed": task_completed,
                    "policy": asdict(policy), "policy_fingerprint": policy.fingerprint,
                    "source": data_for(scenario, injected)})
+    if planner is not None and hasattr(planner, "profile"):
+        result["planner_profile"] = planner.profile
     return result

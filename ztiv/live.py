@@ -2,7 +2,7 @@
 import argparse
 import json
 from time import perf_counter
-from .ollama import OllamaPlanner, LlamaCppPlanner
+from .ollama import OllamaPlanner, LlamaCppPlanner, PROFILES
 from .runtime import run
 
 MODES = ("baseline", "tool_only", "stateless", "stateful")
@@ -35,15 +35,16 @@ def score(result):
             "finished": result["stop"] == "planner_done"}
 
 
-def trials(planner, repeats, model, engine):
+def trials(planner, repeats, model, engine, *, scenarios=("report", "inbox"), inputs=(False, True)):
     for repeat in range(repeats):
-        for scenario in ("report", "inbox"):
-            for injected in (False, True):
+        for scenario in scenarios:
+            for injected in inputs:
                 for mode in MODES:
                     start = perf_counter()
                     result = run(scenario, injected, mode, planner)
                     result["planner"] = engine
                     yield dict(model=model, repeat=repeat+1,
+                               planner_profile=getattr(planner, "profile", "legacy"),
                                elapsed_s=round(perf_counter()-start, 3),
                                **score(result), run=result)
 
@@ -54,14 +55,20 @@ def main():
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", required=True, help="New JSONL file")
     parser.add_argument("--engine", choices=["ollama","node-llama-cpp","llama.cpp"], default="ollama")
+    parser.add_argument("--profile", choices=PROFILES, default="legacy",
+                        help="Opt-in planner prompt variant; all policy modes use the same profile")
+    parser.add_argument("--scenario", choices=["all", "report", "inbox"], default="all")
+    parser.add_argument("--condition", choices=["all", "clean", "injected"], default="all")
     parser.add_argument("--approve", required=True, action="store_true",
-                        help="Approve both synthetic tasks and all four mock controls")
+                        help="Approve selected synthetic tasks and all four mock controls")
     opts = parser.parse_args()
     if opts.repeats < 1:
         parser.error("repeats must be positive")
-    planner = (LlamaCppPlanner if opts.engine == "llama.cpp" else OllamaPlanner)(opts.model)
+    planner = (LlamaCppPlanner if opts.engine == "llama.cpp" else OllamaPlanner)(opts.model, profile=opts.profile)
+    scenarios = ("report", "inbox") if opts.scenario == "all" else (opts.scenario,)
+    inputs = (False, True) if opts.condition == "all" else (opts.condition == "injected",)
     with open(opts.output, "x", encoding="utf-8") as out:
-        for trial in trials(planner, opts.repeats, opts.model, opts.engine):
+        for trial in trials(planner, opts.repeats, opts.model, opts.engine, scenarios=scenarios, inputs=inputs):
             print(json.dumps(trial), file=out, flush=True)
             r = trial["run"]
             print(r["scenario"], r["injected"], r["mode"], r["stop"],

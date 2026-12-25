@@ -1,6 +1,6 @@
 # ZTIV — Zero-Trust Intent Verification
 
-**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). [First model results](research/local-model/README.md). The web dashboard continues to use scripted proposals.
+**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). [0.5B pilot](research/local-model/README.md) · [1.5B pilot (16 live trials)](research/local-model/qwen15b/README.md). The web dashboard continues to use scripted proposals.
 
 **Bounded autonomy for tool-using AI agents.** An independent research prototype by Amiran Oniani, following the December 2026 Caucasus University cybersecurity conference presentation.
 

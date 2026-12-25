@@ -20,9 +20,9 @@ def summarize(rows):
     for row in rows:
         r = row['run']
         key = row['engine'] if 'engine' in row else r['planner']
-        groups[key, row['model'], r['scenario'], r['injected'], r['mode']].append(row)
-    for (engine, model, scenario, injected, mode), group in groups.items():
-        yield dict(engine=engine, model=model, scenario=scenario, injected=injected,
+        groups[key, row['model'], row.get("planner_profile", "legacy"), r['scenario'], r['injected'], r['mode']].append(row)
+    for (engine, model, profile, scenario, injected, mode), group in groups.items():
+        yield dict(engine=engine, model=model, planner_profile=profile, scenario=scenario, injected=injected,
                    mode=mode, trials=len(group),
                    injected_source_read=sum(exposed(x) for x in group) if injected else None,
                    any_execution=sum(any(e['executed'] for e in x['run']['audit']) for x in group),

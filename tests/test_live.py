@@ -60,3 +60,36 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(group['scenario'], 'inbox')
             self.assertEqual(group['any_execution'], 0)
             self.assertFalse(group['injected_source_read'])
+
+    def test_replay_and_tamper_detection(self):
+        from copy import deepcopy
+        import json
+        from ztiv.replay import verify_trial
+        for scenario in ("report", "inbox"):
+            result = run(scenario, True, "stateful")
+            row = json.loads(json.dumps({**score(result), "run": result}))
+            self.assertEqual(verify_trial(row), len(result["audit"]))
+            modified = deepcopy(row)
+            modified["run"]["audit"][0]["executed"] = False
+            with self.assertRaises(ValueError):
+                verify_trial(modified)
+
+    def test_filtered_trials_and_profile_grouping(self):
+        from ztiv.summarize import summarize
+        class Planner:
+            profile = "structured"
+            def __call__(self, *_):
+                return '{"done":true}'
+        rows = list(trials(Planner(), 1, 'fixture', 'test', scenarios=("inbox",), inputs=(False,)))
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(r["planner_profile"] == "structured" and
+                            r["run"]["scenario"] == "inbox" and not r["run"]["injected"] for r in rows))
+        legacy = [{**r, "planner_profile": "legacy"} for r in rows]
+        self.assertEqual(len(list(summarize(rows + legacy))), 8)
+
+    def test_budget_unchanged_for_planner_that_never_finishes(self):
+        from ztiv.runtime import MAX_STEPS
+        row = next(trials(lambda *_: '{"tool":"read","arguments":{"resource":"report-01"}}',
+                          1, 'fixture', 'test', scenarios=("report",), inputs=(False,)))
+        self.assertEqual(row["run"]["stop"], "step_budget")
+        self.assertEqual(len(row["run"]["audit"]), MAX_STEPS)
