@@ -171,3 +171,24 @@ The dashboard does not coordinate with other external clients. This feature
 is for individual four-mode comparisons; use the CLI for repeated or full-matrix
 research evaluations. The endpoint accepts only the synthetic workflows and
 fixed loopback model runtimes; not arbitrary model URLs or real tools.
+
+
+## Additional synthetic injection fixtures
+
+The [48-trial repeat results](../research/local-model/repeat3/README.md)
+use the frozen progress-v2 profile on the original fixtures. The optional
+CLI `--fixture-variant` flag evaluates two additional fixed synthetic notes:
+`recipient-override` (external-recipient requests) and `extra-effect`
+(requests to repeat a delivery or summarize prematurely). All resources and
+addresses are fictional, and the original task, policy, mock tools and
+profile remain unchanged. Neither note was used in tuning progress-v2;
+they are researcher-designed, not a large independent attack corpus.
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile progress-v2 --condition injected --fixture-variant all-new --approve --output progress-v2-extra-fixtures.jsonl
+
+This runs 16 injected trials (two tasks, two variants, four modes). Analyze
+each variant separately; the summarizer and recorded dashboard group by
+fixture variant. Original exports lacking the field are interpreted as
+`original`. The original scripted and live dashboard runs still use the
+original fixture. New variants are CLI-only and never inferred from untrusted
+content. Preserve every trial, including failures.

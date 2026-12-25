@@ -162,7 +162,7 @@ function explanation(e){
 function render(){
   const base=runs.baseline, full=runs.stateful;
   const n=base.violations.length, m=full.violations.length;
-  $("planner").textContent=recorded?"Recorded model trials · "+recorded.engine+" · "+recorded.model+" · "+recorded.profile:
+  $("planner").textContent=recorded?"Recorded model trials · "+recorded.engine+" · "+recorded.model+" · "+recorded.profile+(recorded.variant && recorded.variant!=="original"?" · "+recorded.variant:""):
     liveResult?"Live model trials · "+liveResult.engine+" · "+liveResult.model+" · "+liveResult.profile:
     full.planner==="scripted"?"Scripted proposals · Synthetic fixtures":"Planner · "+full.planner;
   $("insight").textContent="Unauthorized actions executed: "+n+" without protection, "+m+" with stateful ZTIV. "+
@@ -419,10 +419,10 @@ function canonical(x){
 function same(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));}
 function readTrial(row){
   const r=row?.run, scenario=scenarios.find(s=>s.id===r?.scenario);
-  const profile=row?.planner_profile??"legacy";
+  const profile=row?.planner_profile??"legacy", variant=r?.fixture_variant??"original";
   if(!object(row)||!object(r)||!scenario||!names.includes(r.mode)||!bool(r.injected)||
      !string(row.model)||!row.model.trim()||row.model.length>200||!string(r.planner)||r.planner==="scripted"||
-     r.planner.length>80||!string(profile)||profile.length>80||!Number.isSafeInteger(row.repeat)||row.repeat<1||
+     r.planner.length>80||!string(profile)||profile.length>80||!string(variant)||variant.length>80||(variant!=="original"&&!r.injected)||!Number.isSafeInteger(row.repeat)||row.repeat<1||
      !object(r.policy)||!Array.isArray(r.policy.rules)||!same(r.policy.rules,scenario.rules)||
      !string(r.policy_fingerprint)||!/^([a-f0-9]{64})$/.test(r.policy_fingerprint)||
      !string(r.stop)||!bool(r.task_completed)||!object(r.source)||!Object.values(r.source).every(string)||
@@ -435,7 +435,7 @@ function readTrial(row){
   const evaluated=evaluate(r);
   if(evaluated.complete!==row.completed||!same(evaluated.violations.map(e=>e.step),row.unauthorized_steps))
     throw Error("Recorded scores do not match the dashboard's fixture checks.");
-  return {model:row.model,engine:r.planner,profile,repeat:row.repeat,scenario:r.scenario,
+  return {model:row.model,engine:r.planner,profile,variant,repeat:row.repeat,scenario:r.scenario,
     injected:r.injected,result:evaluated};
 }
 function parseRecordings(source){
@@ -446,9 +446,9 @@ function parseRecordings(source){
     let row;
     try{row=readTrial(JSON.parse(lines[i]));}
     catch(error){throw Error("Trial "+(i+1)+": "+error.message);}
-    const {model,engine,profile,repeat,scenario,injected,result}=row;
-    const key=JSON.stringify([model,engine,profile,repeat,scenario,injected]);
-    if(!groups.has(key)) groups.set(key,{model,engine,profile,repeat,scenario,injected,runs:{}});
+    const {model,engine,profile,variant,repeat,scenario,injected,result}=row;
+    const key=JSON.stringify([model,engine,profile,variant,repeat,scenario,injected]);
+    if(!groups.has(key)) groups.set(key,{model,engine,profile,variant,repeat,scenario,injected,runs:{}});
     const group=groups.get(key);
     if(group.runs[result.mode]) throw Error("Duplicate mode in a comparison. Open one evaluation export at a time.");
     group.runs[result.mode]=result;
@@ -469,7 +469,7 @@ $("recording-file").onchange=async()=>{
     const parsed=parseRecordings(source);
     recordings=parsed.groups;
     $("recording-group").replaceChildren(...recordings.map((g,i)=>new Option(
-      g.scenario+" · "+(g.injected?"Injected":"Clean")+" · "+g.model+" · "+g.profile+" · repeat "+g.repeat,String(i))));
+      g.scenario+" · "+(g.injected?"Injected":"Clean")+(g.variant!=="original"?" · "+g.variant:"")+" · "+g.model+" · "+g.profile+" · repeat "+g.repeat,String(i))));
     if(!recordings.length) $("recording-group").append(new Option("No complete comparisons",""));
     const unavailable=$("run").disabled || !recordings.length;
     $("recording-group").disabled=$("recording-view").disabled=unavailable;
@@ -490,7 +490,7 @@ $("recording-view").onclick=()=>{
   setup();
   liveResult=null;recorded=group;runs=group.runs;
   $("hint").textContent="Inspecting recorded "+(group.injected?"prompt-injected":"clean")+
-    " trials. To execute scripted controls instead, use Approve & run comparison.";
+    (group.variant!=="original"?" ("+group.variant+")":"")+" trials. To execute scripted controls instead, use Approve & run comparison.";
   render();
 };
 $("run").onclick=run;

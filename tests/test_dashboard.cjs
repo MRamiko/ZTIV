@@ -73,3 +73,9 @@ assert.equal(document.getElementById("results").hidden,true);
 assert.equal(document.getElementById("download-live").hidden,false);
 assert.match(document.getElementById("job-help").textContent,/partial export/);
 console.log("Live terminal and partial result views passed.");
+
+// Original and additional injected fixture labels must not collapse into one group.
+const injectedRows=rows.filter(r=>r.run.injected);
+const variantRows=injectedRows.map(r=>({...r,run:{...r.run,fixture_variant:"recipient-override"}}));
+assert.equal(parse(source+"\n"+variantRows.map(r=>JSON.stringify(r)).join("\n")).groups.length,6);
+console.log("Fixture-variant separation passed.");

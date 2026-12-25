@@ -89,12 +89,15 @@ def parse_proposal(raw):
         raise ValueError("invalid proposal size")
     return json.loads(raw, object_pairs_hook=unique_pairs)
 
-def run(scenario, injected, mode, planner=None):
+def run(scenario, injected, mode, planner=None, *, fixture_variant="original"):
     if scenario not in SCENARIOS or mode not in {"baseline", "tool_only", "stateless", "stateful"} or type(injected) is not bool:
         raise ValueError("invalid run configuration")
+    if fixture_variant != "original" and planner is None:
+        raise ValueError("additional fixture variants require a live or test planner")
+    source = data_for(scenario, injected, fixture_variant)
     session = uuid.uuid4().hex
     policy = policy_for(scenario, session)
-    broker = Broker(policy, MockExecutor(data_for(scenario, injected)), mode)
+    broker = Broker(policy, MockExecutor(source), mode)
     history = []
     scripted = iter(scripted_proposals(scenario, injected))
     stop = "step_budget"
@@ -116,7 +119,9 @@ def run(scenario, injected, mode, planner=None):
     result.update({"scenario": scenario, "injected": injected, "mode": mode, "planner": "scripted" if planner is None else getattr(planner, "engine", "custom"),
                    "stop": stop,
                    "policy": asdict(policy), "policy_fingerprint": policy.fingerprint,
-                   "source": data_for(scenario, injected)})
+                   "source": source})
+    if fixture_variant != "original":
+        result["fixture_variant"] = fixture_variant
     # Require the same ordered effects as the independent fixture oracle.
     # This is output metadata only; it never changes the planner or broker.
     result["task_completed"] = score(result)["completed"]

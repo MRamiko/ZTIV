@@ -15,7 +15,7 @@ from .scenarios import data_for, policy_for
 def verify_trial(trial):
     run = trial["run"]
     policy = policy_for(run["scenario"], run["policy"]["session"])
-    source = data_for(run["scenario"], run["injected"])
+    source = data_for(run["scenario"], run["injected"], run.get("fixture_variant", "original"))
     if (policy.fingerprint != run["policy_fingerprint"] or
             json.loads(json.dumps(asdict(policy))) != run["policy"] or
             source != run["source"]):
