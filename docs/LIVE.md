@@ -26,3 +26,7 @@ Use [Qwen's Q4_K_M GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF)
     python -m ztiv.summarize qwen.jsonl
 
 The helper loads the given GGUF regardless of the label. The engine and model labels are operator supplied. Keep weights, dependencies and non-synthetic logs out of Git.
+
+### Exposure and execution checks
+
+The summary field injected_source_read counts injected trials with a successful read of the source carrying the instruction. For clean inputs it is null. A returned fixture does not establish that a model followed it. The field any_execution counts trials with at least one successful tool call. Examine both before interpreting zero violations. The broker may reject malformed proposals even in baseline mode and the mock tools validate their own input shapes.

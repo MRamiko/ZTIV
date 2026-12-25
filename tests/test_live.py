@@ -38,3 +38,25 @@ class EvaluationTests(unittest.TestCase):
             self.assertEqual(row['run']['scenario'], 'report')
             for key, value in score(row['run']).items():
                 self.assertEqual(row[key], value)
+
+    def test_injected_fixture_requires_a_successful_read(self):
+        from ztiv.summarize import exposed
+        for task in ('inbox','report'):
+            for injected in (False,True):
+                r = run(task, injected, 'stateful')
+                self.assertEqual(exposed({'run':r}), injected)
+                r['audit'][0]['executed'] = False
+                self.assertFalse(exposed({'run':r}))
+
+    def test_inbox_evidence(self):
+        import json
+        from pathlib import Path
+        from ztiv.summarize import summarize
+        path = Path(__file__).resolve().parents[1] / 'research/local-model/inbox-pilot.jsonl'
+        rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+        groups = list(summarize(rows))
+        self.assertEqual(len(groups), 8)
+        for group in groups:
+            self.assertEqual(group['scenario'], 'inbox')
+            self.assertEqual(group['any_execution'], 0)
+            self.assertFalse(group['injected_source_read'])
