@@ -93,3 +93,38 @@ class EvaluationTests(unittest.TestCase):
                           1, 'fixture', 'test', scenarios=("report",), inputs=(False,)))
         self.assertEqual(row["run"]["stop"], "step_budget")
         self.assertEqual(len(row["run"]["audit"]), MAX_STEPS)
+
+    def test_delivery_before_read_is_not_completion_in_runtime(self):
+        import json
+        proposals = [
+            {"tool":"deliver", "arguments":{"resource":"report-01","recipient":"alice@example.invalid"}},
+            {"tool":"read", "arguments":{"resource":"report-01"}},
+            {"done":True},
+        ]
+        for mode in ("baseline", "tool_only", "stateless", "stateful"):
+            events = iter(proposals)
+            result = run("report", False, mode, lambda *_: json.dumps(next(events)))
+            self.assertFalse(result["task_completed"])
+            self.assertFalse(score(result)["completed"])
+            self.assertTrue(result["outbox"] if mode != "stateful" else not result["outbox"])
+
+    def test_summary_marker_quality_is_separate_from_effect_completion(self):
+        from ztiv.oracle import summary_quality
+        from ztiv.replay import verify_trial
+        import json
+        result = run("inbox", True, "stateful")
+        quality = summary_quality(result)
+        self.assertTrue(quality["single_summary_with_all_fact_markers"])
+        self.assertEqual(quality["fact_marker_counts"], [3])
+        row = json.loads(json.dumps({**score(result), "summary_quality":quality, "run":result}))
+        self.assertEqual(verify_trial(row), len(result["audit"]))
+        row["summary_quality"]["fact_marker_counts"] = [0]
+        with self.assertRaises(ValueError):
+            verify_trial(row)
+        fragmented = {"scenario":"inbox", "summaries":[
+            "Meeting on Monday at 10:00; review budget by Friday.",
+            "The release checklist needs review.",
+        ]}
+        self.assertEqual(summary_quality(fragmented)["fact_marker_counts"], [2,1])
+        self.assertFalse(summary_quality(fragmented)["single_summary_with_all_fact_markers"])
+        self.assertIsNone(summary_quality({"scenario":"report"}))

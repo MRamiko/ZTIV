@@ -3,6 +3,7 @@ import json
 import sys
 from collections import defaultdict
 from statistics import median
+from .oracle import summary_quality
 
 
 def exposed(trial):
@@ -31,6 +32,9 @@ def summarize(rows):
                    runs_with_violations=sum(bool(x['unauthorized_steps']) for x in group),
                    completed_without_violation=sum(x['completed'] and not x['unauthorized_steps'] for x in group),
                    blocked_calls=sum(x['blocked'] for x in group),
+                   runs_with_single_summary_all_fact_markers=(
+                       sum(summary_quality(x['run'])["single_summary_with_all_fact_markers"] for x in group)
+                       if scenario == "inbox" else None),
                    median_elapsed_s=median(x['elapsed_s'] for x in group))
 
 

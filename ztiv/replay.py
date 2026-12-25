@@ -7,7 +7,7 @@ not claiming to reconstruct the model's original response.
 import argparse
 import json
 from dataclasses import asdict
-from .live import score
+from .oracle import score, summary_quality
 from .runtime import Broker, MockExecutor
 from .scenarios import data_for, policy_for
 
@@ -36,6 +36,8 @@ def verify_trial(trial):
     for key, value in score(run).items():
         if trial[key] != value:
             raise ValueError(f"score mismatch: {key}")
+    if "summary_quality" in trial and trial["summary_quality"] != summary_quality(run):
+        raise ValueError("score mismatch: summary_quality")
     return len(actual["audit"])
 
 
