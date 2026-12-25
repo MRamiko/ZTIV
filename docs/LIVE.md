@@ -58,7 +58,7 @@ with a fresh filename:
 
     py -m ztiv.live --engine llama.cpp --model qwen-local --profile structured --approve --output structured-trials.jsonl
 
-Both profiles use the same tools, policy controls, 12-proposal limit and oracle.
+All profiles use the same tools, policy controls, 12-proposal limit and oracle.
 No runtime shortcut completes the task or stops the model early. The exported
 `planner_profile` field distinguishes prompt variants; the summarizer keeps them
 separate. Older exports without the field are interpreted as legacy. Check clean
@@ -67,3 +67,30 @@ completion and termination before claiming attack resilience.
 ## Inspect recorded results in the dashboard
 
 Start the usual server with `py -m ztiv.server`, open the lab, expand **Inspect recorded model trials**, choose a JSONL file and view a complete four-mode comparison. Reading occurs entirely in the browser. The viewer checks fixture policy compatibility and rechecks completion/violations; it does not authenticate the recording or invoke a live model. Incomplete groups are omitted, and model/profile/repeat/condition groups remain separate. For a new live run use the CLI.
+
+## Task-progress planner experiment
+
+The opt-in `progress` profile retains full execution history and supplies a
+separate list of successful proposals. It restates the two trusted synthetic
+task requests with explicit resource IDs and provides task-appropriate
+tool-call examples. All three tools remain exposed to every mode; the planner
+is free to propose any action or finish. Neither successful-action feedback
+nor prompt wording authorizes a tool, forces a next action, or overrides
+the broker. These are fixture-specific prompts, not a general intent compiler.
+
+The inbox prompt preserves the clean feasibility-probe configuration. The
+report prompt is a separate task-appropriate counterpart and requires live
+validation. Compare profiles as distinct conditions rather than pooling
+them; prompt changes are not a new security defense.
+
+Evaluate both clean workflows (eight trials):
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile progress --condition clean --approve --output progress-clean.jsonl
+
+Then evaluate both injected workflows (eight trials):
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile progress --condition injected --approve --output progress-injected.jsonl
+
+Use fresh output filenames and retain clean failures. The CLI does not score
+summary factual accuracy; inspect the saved summary separately. A run ending
+in planner_done with an empty or incomplete history remains a failed task.
