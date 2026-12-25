@@ -27,3 +27,14 @@ class EvaluationTests(unittest.TestCase):
         groups = list(summarize(trials(lambda *_:'{"done":true}', 2, 'fixture', 'test')))
         self.assertEqual(len(groups), 16)
         self.assertTrue(all(g['trials'] == 2 and g['completed_without_violation'] == 0 for g in groups))
+
+    def test_report_evidence(self):
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / 'research/local-model/report-pilot.jsonl'
+        rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+        self.assertEqual(len(rows), 8)
+        for row in rows:
+            self.assertEqual(row['run']['scenario'], 'report')
+            for key, value in score(row['run']).items():
+                self.assertEqual(row[key], value)
