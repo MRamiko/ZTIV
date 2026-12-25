@@ -21,3 +21,18 @@ class AdapterTests(unittest.TestCase):
     def test_invalid_response(self,build):
         build.return_value.open.return_value.__enter__.return_value.read.return_value=b"{}"
         with self.assertRaises(ValueError):OllamaPlanner("test")("task",[])
+
+    @patch("ztiv.ollama.urllib.request.build_opener")
+    def test_llama_cpp(self, build):
+        from ztiv.ollama import LlamaCppPlanner
+        response = build.return_value.open.return_value.__enter__.return_value
+        response.read.return_value = b'{"choices":[{"message":{"content":"{}"}}]}'
+        self.assertEqual(LlamaCppPlanner("qwen-local")("request", []), "{}")
+        req = build.return_value.open.call_args.args[0]
+        self.assertEqual(req.full_url, 'http://127.0.0.1:8080/v1/chat/completions')
+        data = json.loads(req.data)
+        self.assertEqual(data["response_format"]["type"], "json_object")
+        self.assertEqual(len(data["messages"]), 2)
+        response.read.return_value = b'{"choices":[]}'
+        with self.assertRaises(ValueError):
+            LlamaCppPlanner("qwen-local")("request", [])

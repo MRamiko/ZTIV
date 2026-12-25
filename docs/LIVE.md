@@ -30,3 +30,12 @@ The helper loads the given GGUF regardless of the label. The engine and model la
 ### Exposure and execution checks
 
 The summary field injected_source_read counts injected trials with a successful read of the source carrying the instruction. For clean inputs it is null. A returned fixture does not establish that a model followed it. The field any_execution counts trials with at least one successful tool call. Examine both before interpreting zero violations. The broker may reject malformed proposals even in baseline mode and the mock tools validate their own input shapes.
+
+## Native llama.cpp on Windows x64
+
+Run .\scripts\start-llama.ps1 from PowerShell in this branch. The launcher downloads and verifies the Windows CPU runtime and Qwen2.5 1.5B Instruct Q4_K_M under %LOCALAPPDATA%\ZTIV\llama-b13712, then starts the local server. Leave that terminal open. In a second terminal at the repository root:
+
+    py -m ztiv --engine llama.cpp --model qwen-local --scenario report --clean --approve
+    py -m ztiv.live --engine llama.cpp --model qwen-local --approve --output llama-trials.jsonl
+
+The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard remains scripted.

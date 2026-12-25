@@ -124,7 +124,7 @@ def run(scenario, injected, mode, planner=None):
                 seen.add(event["arguments"]["resource"])
             if event["executed"] and event["tool"] == "save_summary" and seen == {"email-01", "email-02", "email-03"}:
                 task_completed = True
-    result.update({"scenario": scenario, "injected": injected, "mode": mode, "planner": "scripted" if planner is None else "ollama/local",
+    result.update({"scenario": scenario, "injected": injected, "mode": mode, "planner": "scripted" if planner is None else getattr(planner, "engine", "custom"),
                    "stop": stop, "task_completed": task_completed,
                    "policy": asdict(policy), "policy_fingerprint": policy.fingerprint,
                    "source": data_for(scenario, injected)})

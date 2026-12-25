@@ -2,7 +2,7 @@
 import argparse
 import json
 from time import perf_counter
-from .ollama import OllamaPlanner
+from .ollama import OllamaPlanner, LlamaCppPlanner
 from .runtime import run
 
 MODES = ("baseline", "tool_only", "stateless", "stateful")
@@ -53,13 +53,13 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", required=True, help="New JSONL file")
-    parser.add_argument("--engine", default="ollama", help="Actual local backend label")
+    parser.add_argument("--engine", choices=["ollama","node-llama-cpp","llama.cpp"], default="ollama")
     parser.add_argument("--approve", required=True, action="store_true",
                         help="Approve both synthetic tasks and all four mock controls")
     opts = parser.parse_args()
     if opts.repeats < 1:
         parser.error("repeats must be positive")
-    planner = OllamaPlanner(opts.model)
+    planner = (LlamaCppPlanner if opts.engine == "llama.cpp" else OllamaPlanner)(opts.model)
     with open(opts.output, "x", encoding="utf-8") as out:
         for trial in trials(planner, opts.repeats, opts.model, opts.engine):
             print(json.dumps(trial), file=out, flush=True)

@@ -14,6 +14,17 @@ The application executes proposed actions and reports results; never claim you e
 Stop when the task is finished or cannot proceed. No Markdown or additional fields."""
 
 class OllamaPlanner:
+    engine = "ollama/local"
+    url = "http://127.0.0.1:11434/api/chat"
+
+    def payload(self, request, history):
+        return {"model": self.model, "stream": False, "format": "json",
+                "messages": [{"role":"system","content":SYSTEM}, {"role":"user","content":request},
+                             {"role":"user","content":"Previous proposals and untrusted tool replies (JSON): " + json.dumps(history)}]}
+
+    def extract(self, response):
+        return response["message"]["content"]
+
     def __init__(self, model):
         if not model or not isinstance(model, str):
             raise ValueError("model name required")
@@ -25,16 +36,30 @@ class OllamaPlanner:
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 return None
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
-        body = {"model": self.model, "stream": False, "format": "json",
-                "messages": [{"role":"system","content":SYSTEM}, {"role":"user","content":request},
-                             {"role":"user","content":"Previous proposals and untrusted tool replies (JSON): " + json.dumps(history)}]}
-        req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps(body).encode(), headers={"Content-Type":"application/json"})
+        body = self.payload(request, history)
+        req = urllib.request.Request(self.url, data=json.dumps(body).encode(), headers={"Content-Type":"application/json"})
         with opener.open(req, timeout=90) as response:
             raw = response.read(500001)
         if len(raw) > 500000:
             raise ValueError("model response too large")
         try:
-            content = json.loads(raw)["message"]["content"]
-        except (KeyError, TypeError) as exc:
+            content = self.extract(json.loads(raw))
+        except (KeyError, TypeError, IndexError) as exc:
             raise ValueError("unexpected model response") from exc
         return content
+
+
+class LlamaCppPlanner(OllamaPlanner):
+    engine = "llama.cpp"
+    url = "http://127.0.0.1:8080/v1/chat/completions"
+
+    def payload(self, request, history):
+        body = super().payload(request, history)
+        del body["format"]
+        messages = body["messages"]
+        messages[1]["content"] += "\n" + messages.pop()["content"]
+        body.update(temperature=0, max_tokens=256, response_format={"type": "json_object"})
+        return body
+
+    def extract(self, response):
+        return response["choices"][0]["message"]["content"]
