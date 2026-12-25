@@ -49,3 +49,27 @@ assert.throws(()=>parse(JSON.stringify(bad)),/scores do not match/);
 const variant=rows.map(r=>({...r,planner_profile:"structured"}));
 assert.equal(parse(source+"\n"+variant.map(r=>JSON.stringify(r)).join("\n")).groups.length,8);
 console.log("Recorded comparison parsing, partial/duplicate/malformed rejection, score checks, profile isolation and render logic passed.");
+
+// Exercise the live terminal view using complete recorded rows; this does not
+// claim they came from a model invoked by the test.
+const sample=rows[0];
+const completeRows=rows.filter(r=>r.run.scenario===sample.run.scenario &&
+    r.run.injected===sample.run.injected && r.repeat===sample.repeat &&
+    (r.planner_profile??"legacy")===(sample.planner_profile??"legacy") &&
+    r.model===sample.model);
+assert.equal(completeRows.length,4);
+sandbox.liveJob={id:"test-job-id",status:"completed",completed_modes:4,current_mode:null,error:null,
+    config:{scenario:sample.run.scenario,injected:sample.run.injected,
+            engine:sample.run.planner,model:sample.model,profile:sample.planner_profile??"legacy"},
+    rows:completeRows};
+vm.runInContext("jobProgress(liveJob);terminalJob(liveJob)",sandbox);
+assert.match(document.getElementById("planner").textContent,/Live model trials/);
+assert.equal(document.getElementById("results").hidden,false);
+assert.equal(document.getElementById("download-live").hidden,false);
+assert.equal(document.getElementById("cancel-live").hidden,true);
+sandbox.partialJob={...sandbox.liveJob,status:"cancelled",completed_modes:1,rows:[completeRows[0]]};
+vm.runInContext("jobProgress(partialJob);terminalJob(partialJob)",sandbox);
+assert.equal(document.getElementById("results").hidden,true);
+assert.equal(document.getElementById("download-live").hidden,false);
+assert.match(document.getElementById("job-help").textContent,/partial export/);
+console.log("Live terminal and partial result views passed.");

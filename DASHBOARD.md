@@ -1,6 +1,6 @@
 # ZTIV dashboard handoff
 
-Extract the web folder over the existing project’s web folder. Run python -m ztiv.server in the folder containing the ztiv package. Visit http://127.0.0.1:8765. The existing server maps /style.css only. The two CSS files are byte-identical. Copy styles.css to style.css after edits. No dependencies or network services are required.
+Use the matching web/ and ztiv/ files from the same project revision. Run python -m ztiv.server in the folder containing the ztiv package. Visit http://127.0.0.1:8765. The existing server maps /style.css only. The two CSS files are byte-identical. Copy styles.css to style.css after edits. Scripted comparisons require no additional dependencies or services; live comparisons optionally use an installed loopback model server.
 
 ## Design decisions
 
@@ -18,7 +18,7 @@ System UI 16px/1.5, headings 22–38px, controls 14.4px, monospace 14px. Spacing
 - At 390px confirm only the matrix scrolls sideways. Check long JSON, policy SHA and recipients. Test system theme on first visit, manual selection after reload, reduced motion and blocked storage. Deny clipboard access to check manual copying.
 - Disable text-wrap enhancements and verify ordinary wrapping. Check Firefox and Safari as well as Chromium.
 - Throttle the local request and interrupt the server. Verify loading, timeout, error and retry. Both clean workflows should have zero executed violations. Injected report counts in display order should be 2, 2, 1, 0. Injected inbox counts should be 2, 1, 1, 0.
-- The web endpoint always runs scripts. For optional Ollama checks, use python -m ztiv --scenario report --model MODEL --approve with an installed model and again with the service stopped. Inspect planner and stop fields in the CLI. The combined planner_error_or_invalid_json code cannot distinguish service failure from invalid JSON. There is no live-model web request. Recorded local-model exports can be opened with the file picker. Review the recorded-model badge, condition and profile, check independent step labels and test incomplete, duplicate or incompatible files. The file never leaves the browser.
+- The original /api/run endpoint always runs scripts. The optional Live local model selection uses a separate bounded job endpoint. For optional Ollama checks, use python -m ztiv --scenario report --model MODEL --approve with an installed model and again with the service stopped. Inspect planner and stop fields in the CLI. The combined planner_error_or_invalid_json code cannot distinguish service failure from invalid JSON. The optional live comparison polls a server-owned job, retains only the latest job in memory and supports cooperative cancellation and JSONL download. Recorded local-model exports can be opened with the file picker. Review the recorded-model badge, condition and profile, check independent step labels and test incomplete, duplicate or incompatible files. The imported file never leaves the browser. For live comparisons check the model/profile badge, no-result server error, progress through four modes, cancellation while inference is pending, reload recovery and partial/full export. Always keep the CLI evaluation stopped while testing the live UI.
 
 ## Reading
 

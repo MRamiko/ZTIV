@@ -1,6 +1,6 @@
 # ZTIV — Zero-Trust Intent Verification
 
-**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). [0.5B pilot](research/local-model/README.md) · [1.5B pilot (16 live trials)](research/local-model/qwen15b/README.md). [Progress-planner exploratory results](research/local-model/progress-pilot/README.md). The dashboard runs scripted proposals and can inspect recorded local-model JSONL comparisons.
+**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). [0.5B pilot](research/local-model/README.md) · [1.5B pilot (16 live trials)](research/local-model/qwen15b/README.md). [Progress-planner exploratory results](research/local-model/progress-pilot/README.md). The dashboard runs scripted or live local-model comparisons and can inspect recorded JSONL trials.
 
 **Bounded autonomy for tool-using AI agents.** An independent research prototype by Amiran Oniani, following the December 2026 Caucasus University cybersecurity conference presentation.
 
@@ -31,7 +31,7 @@ python -m ztiv.evaluate
 
 ### Optional actual local LLM
 
-The dashboard executes scripted proposals only; use **Inspect recorded model trials** to display a local JSONL evaluation export without uploading it. If you have [Ollama](https://ollama.com/) installed and running locally at port 11434, choose a model you have already installed (replace MODEL with its name):
+The dashboard defaults to scripted proposals. To evaluate an installed local model, select **Live local model**, choose the runtime and model name, review the policy, and run a four-mode comparison. You can download the resulting JSONL or use **Inspect recorded model trials** to open an existing export without uploading it. If you have [Ollama](https://ollama.com/) installed and running locally at port 11434, choose a model you have already installed (replace MODEL with its name):
 
 ```bash
 python -m ztiv --scenario report
@@ -80,7 +80,7 @@ The original conference experiment is archived separately in [research/conferenc
 - `ztiv/runtime.py` — serialized check/execute broker, bounded proposal loop, mock executor, trace
 - `ztiv/scenarios.py` — synthetic fixtures and trusted policy templates
 - `ztiv/ollama.py` — optional loopback-only LLM adapter
-- `ztiv/server.py`, `web/` — local comparison dashboard
+- `ztiv/server.py`, `ztiv/jobs.py`, `web/` — local comparison dashboard and bounded live jobs
 - `tests/` and `results/` — executable checks and results
 - `docs/` — threat model, roadmap
 - `research/conference-pilot/` — original research evidence

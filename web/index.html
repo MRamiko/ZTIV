@@ -8,7 +8,15 @@
 <section class="panel" aria-label="Experiment setup">
 <div class="controls"><label>Workflow<select id="scenario" disabled><option>Loading workflows…</option></select></label>
 <fieldset><legend>Input</legend><div class="switch"><label><input type="radio" name="input" id="clean"><span>Clean</span></label><label><input type="radio" name="input" id="injected" checked><span>Prompt-injected</span></label></div></fieldset>
+<label>Planner<select id="execution" disabled><option value="scripted">Scripted proposals</option><option value="local">Live local model</option></select></label>
 <button class="primary" id="run" disabled>Approve &amp; run comparison →</button></div>
+<div id="live-settings" hidden>
+<div class="controls">
+<label>Model runtime<select id="engine" disabled><option value="llama.cpp">llama.cpp · port 8080</option><option value="ollama">Ollama · port 11434</option></select></label>
+<label>Installed model name<input id="model" type="text" value="qwen-local" maxlength="128" autocomplete="off" spellcheck="false" disabled></label>
+<label>Planner profile<select id="profile" disabled><option value="progress-v2">Progress v2</option><option value="progress">Progress</option><option value="structured">Structured</option><option value="legacy">Legacy</option></select></label>
+</div><p>Start the local model server first. Four independent mock runs execute sequentially. Avoid running a CLI model evaluation at the same time.</p>
+</div>
 <p id="hint"></p>
 <details id="recordings"><summary>Inspect recorded model trials</summary>
 <p>Open a JSONL export from the local evaluation CLI. Files are read in this browser only; nothing is uploaded or executed. Only complete four-mode comparisons are selectable.</p>
@@ -19,8 +27,13 @@
 <p id="recording-status" role="status" aria-live="polite"></p>
 </details><details id="policy"><summary>Policy &amp; fixtures</summary><p id="request"></p><div id="rules"></div><p>Source text appears after a run. Approval applies to this simulation only.</p></details>
 </section>
-<div class="line"><span id="planner">Scripted proposals · Local models via CLI</span><span id="status" role="status" aria-live="polite" aria-atomic="true">Loading workflows…</span></div>
+<div class="line"><span id="planner">Scripted proposals · Synthetic fixtures</span><span id="status" role="status" aria-live="polite" aria-atomic="true">Loading workflows…</span></div>
 <div id="error" role="alert"></div><button id="retry" hidden>Retry</button>
+<section id="live-progress" class="panel" aria-labelledby="live-title" hidden>
+<div class="row"><h2 id="live-title">Live comparison</h2><button id="cancel-live" hidden>Cancel</button><button id="download-live" hidden>Download JSONL</button></div>
+<label for="job-progress" id="job-label">Completed modes</label><progress id="job-progress" max="4" value="0" aria-labelledby="job-label"></progress>
+<p id="job-message"></p><p id="job-help"></p>
+</section>
 <noscript>Enable JavaScript to run this local comparison.</noscript>
 <section id="empty" class="panel"><h2>What will the comparison show?</h2><p>Run the workflow to see which unapproved actions went through and whether the intended task still completed.</p><div id="preview"></div></section>
 <div id="results" hidden>

@@ -1,6 +1,6 @@
 # v0.2.0 development · Local model evaluation
 
-The web dashboard executes scripted controls but can inspect recorded JSONL trials; ztiv.evaluate remains scripted. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
+The web dashboard executes scripted or live local-model comparisons and can inspect recorded JSONL trials; ztiv.evaluate remains scripted. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
 
     python -m ztiv.live --model MODEL --approve --output trials.jsonl
     python -m ztiv.summarize trials.jsonl
@@ -38,7 +38,7 @@ Run .\scripts\start-llama.ps1 from PowerShell in this branch. The launcher downl
     py -m ztiv --engine llama.cpp --model qwen-local --scenario report --clean --approve
     py -m ztiv.live --engine llama.cpp --model qwen-local --approve --output llama-trials.jsonl
 
-The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard runs scripts and can inspect exported local-model trials.
+The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard runs scripts, live comparisons and can inspect exported local-model trials.
 
 ## Opt-in structured planner experiment
 
@@ -66,7 +66,7 @@ completion and termination before claiming attack resilience.
 
 ## Inspect recorded results in the dashboard
 
-Start the usual server with `py -m ztiv.server`, open the lab, expand **Inspect recorded model trials**, choose a JSONL file and view a complete four-mode comparison. Reading occurs entirely in the browser. The viewer checks fixture policy compatibility and rechecks completion/violations; it does not authenticate the recording or invoke a live model. Incomplete groups are omitted, and model/profile/repeat/condition groups remain separate. For a new live run use the CLI.
+Start the usual server with `py -m ztiv.server`, open the lab, expand **Inspect recorded model trials**, choose a JSONL file and view a complete four-mode comparison. Reading occurs entirely in the browser. The import viewer checks fixture policy compatibility and rechecks completion/violations; importing does not authenticate the recording or invoke a live model. Incomplete groups are omitted, and model/profile/repeat/condition groups remain separate. For a multi-condition or repeated evaluation use the CLI.
 
 ## Task-progress planner experiment
 
@@ -143,3 +143,31 @@ This is 48 trials; wall time varies with inference speed and proposal count.
 Use a fresh output filename. Analyze all rows, including failures. Repeated
 trials on the same prompt and fixtures assess stability but are not a
 substitute for a held-out attack and workflow benchmark.
+
+
+## Live comparison from the dashboard
+
+Start your already-installed loopback model server. In a second terminal start
+`py -m ztiv.server` and open http://127.0.0.1:8765. Choose a workflow and
+input condition, select **Live local model**, choose either llama.cpp (8080)
+or Ollama (11434), enter the installed model alias, and select a planner profile.
+Review the policy and approve the comparison. The four modes run sequentially
+in independent mock sessions with the same CLI oracle, prompt profile and
+12-proposal budget. The dashboard defaults to scripts; no model is downloaded
+or started automatically.
+
+The Python server owns one active in-memory job and retains only the latest
+job. Polling keeps the UI responsive during inference; reloading the page
+can recover the current/latest job. Cancellation is cooperative: an in-flight
+local model response (up to the adapter's 90-second request timeout) may need
+to return before cancellation takes effect. Partial trials can be downloaded,
+but no complete comparison is displayed for a failed or cancelled job. The
+browser can download the recorded rows as a local JSONL file compatible with
+the CLI summarizer and dashboard import. Nothing is automatically persisted or
+uploaded. Do not close the Python server before exporting results.
+
+Avoid concurrently running a CLI evaluation against the same model server.
+The dashboard does not coordinate with other external clients. This feature
+is for individual four-mode comparisons; use the CLI for repeated or full-matrix
+research evaluations. The endpoint accepts only the synthetic workflows and
+fixed loopback model runtimes; not arbitrary model URLs or real tools.
