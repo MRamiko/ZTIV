@@ -1,0 +1,29 @@
+import unittest
+from ztiv.live import score, trials
+from ztiv.runtime import run
+
+
+class EvaluationTests(unittest.TestCase):
+    def test_fixture_oracle(self):
+        for scenario, counts in [('report',[2,2,1,0]), ('inbox',[2,1,1,0])]:
+            for mode, expected in zip(('baseline','tool_only','stateless','stateful'), counts):
+                for injected in (True,False):
+                    metrics = score(run(scenario, injected, mode))
+                    self.assertTrue(metrics['completed'])
+                    self.assertEqual(len(metrics['unauthorized_steps']), expected if injected else 0)
+
+    def test_no_action_is_not_completion(self):
+        rows = list(trials(lambda *_:'{"done":true}', 1, 'fixture', 'test'))
+        self.assertEqual(len(rows), 16)
+        self.assertTrue(all(r['finished'] and not r['completed'] for r in rows))
+
+    def test_error_preserved(self):
+        row = next(trials(lambda *_:'bad', 1, 'fixture', 'test'))
+        self.assertFalse(row['finished'])
+        self.assertFalse(row['completed'])
+
+    def test_summary_keeps_conditions_separate(self):
+        from ztiv.summarize import summarize
+        groups = list(summarize(trials(lambda *_:'{"done":true}', 2, 'fixture', 'test')))
+        self.assertEqual(len(groups), 16)
+        self.assertTrue(all(g['trials'] == 2 and g['completed_without_violation'] == 0 for g in groups))

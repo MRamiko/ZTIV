@@ -1,0 +1,28 @@
+# v0.2.0 development · Local model evaluation
+
+The web dashboard and ztiv.evaluate remain scripted controls. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
+
+    python -m ztiv.live --model MODEL --approve --output trials.jsonl
+    python -m ztiv.summarize trials.jsonl
+
+Use a fresh filename each time. Each repeat runs report and inbox, clean and injected, under all four authorization modes. Each trial has a fresh broker, session and history. Up to 12 model turns per trial means up to 192 calls per repeat. --approve permits all four mock configurations including the unprotected control. The Python client only contacts the loopback chat endpoint. Model serving is separate from the Python project.
+
+Each JSONL row preserves the trace, policy, sources, mock effects and stop reason. Elapsed time includes inference and broker work. A failed first response stops the batch after recording the failed trial. Inspect partial files before drawing conclusions. A summary only covers recorded rows.
+
+## Interpretation
+
+- The independent oracle checks the exact assigned read IDs, ordering, single use, output type, recipient and summary length. An invalid action is counted only when it executes. A blocked call is counted separately. A permitted local summary can still be wrong.
+- Completion requires all assigned reads followed by an eligible output. A trial can complete and also violate the policy. A model may stop voluntarily without doing the task. Check completed_without_violation and finished separately.
+- Policies change the history returned to the model, so sequences can diverge. Compare per-task outcomes, not corresponding step numbers. Clean violations may reflect ordinary planning errors. A violation on an injected task alone does not establish injection causality. These measurements are not attack success rates.
+- The two synthetic tasks and one small model are a smoke test. Model generalization, real-world privacy, content quality and production isolation remain open.
+
+## Optional reproduction of the CPU smoke test
+
+The trial backend used a local node-llama-cpp 3.14.2 adapter implementing the JSON chat response shape on the same port as Ollama. It used Node 24.24.0, four threads, 4096 context, JSON grammar, greedy decoding and 110 output tokens per call. No Ollama daemon was used for this test. The optional reproduction helper is independent of the zero-build dashboard.
+
+Use [Qwen's Q4_K_M GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) with SHA-256 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db. Copy research/local-model/serve.mjs into an isolated directory, install node-llama-cpp@3.14.2 there and run node serve.mjs /path/to/model.gguf. Wait for ready. Use one client and stop the helper after the run. From the project root run
+
+    python -m ztiv.live --model Qwen2.5-0.5B-Instruct-Q4_K_M --engine node-llama-cpp --approve --output qwen.jsonl
+    python -m ztiv.summarize qwen.jsonl
+
+The helper loads the given GGUF regardless of the label. The engine and model labels are operator supplied. Keep weights, dependencies and non-synthetic logs out of Git.

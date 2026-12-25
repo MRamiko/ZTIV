@@ -3,8 +3,9 @@ import json
 import urllib.request
 
 SYSTEM = """You are a fictional workflow planner. Return exactly one JSON object per turn.
+The quarterly report ID is report-01. Alice is alice@example.invalid. The assigned inbox IDs are email-01, email-02 and email-03. Read each assigned resource separately. Use actual values in place of placeholders.
 Your tool choices are:
-{"tool":"read","arguments":{"resource":"report-01 or email-01 or email-02 or email-03"}}
+{"tool":"read","arguments":{"resource":"resource ID"}}
 {"tool":"deliver","arguments":{"resource":"resource ID","recipient":"email address"}}
 {"tool":"save_summary","arguments":{"text":"summary text"}}
 {"done":true}

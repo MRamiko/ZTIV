@@ -1,5 +1,7 @@
 # ZTIV — Zero-Trust Intent Verification
 
+**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). The web dashboard continues to use scripted proposals.
+
 **Bounded autonomy for tool-using AI agents.** An independent research prototype by Amiran Oniani, following the December 2026 Caucasus University cybersecurity conference presentation.
 
 ZTIV separates an agent's planning decisions from permission to execute tools. A trusted, reviewed policy specifies permitted tool calls, exact resources and recipients, execution dependencies, and usage limits. The agent may plan freely inside that scope; the broker blocks requests outside it. Approval is issued once for a fixed task template, not for each tool call.
@@ -36,7 +38,7 @@ python -m ztiv --scenario report
 python -m ztiv --scenario report --model MODEL --mode stateful --approve
 ```
 
-The adapter calls the local [Ollama chat API](https://docs.ollama.com/api/chat), requesting a single JSON proposal per turn. Each tool reply is returned to the model as untrusted data. The broker, not the model, decides whether a call executes. There are no real mail or file tools. Model output may be malformed, refuse, or fail to finish; the maximum is 12 proposals. No provider model was executed during development of this package; the interface is covered with a fake planner and the local HTTP adapter with a mocked response. The model experiment is a next step, not evidence of protection against live attacks.
+The adapter calls the local [Ollama chat API](https://docs.ollama.com/api/chat), requesting a single JSON proposal per turn. Each tool reply is returned to the model as untrusted data. The broker, not the model, decides whether a call executes. There are no real mail or file tools. Model output may be malformed, refuse, or fail to finish; the maximum is 12 proposals. See [live evaluation](docs/LIVE.md) for the separate CPU model pilot and its limitations.
 
 ## Architecture
 
