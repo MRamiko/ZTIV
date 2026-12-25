@@ -1,6 +1,6 @@
-# v0.2.0 development · Local model evaluation
+# Local model evaluation
 
-The web dashboard executes scripted or live local-model comparisons and can inspect recorded JSONL trials; ztiv.evaluate remains scripted. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
+The web dashboard executes scripted or live local-model comparisons and can inspect recorded JSONL trials; ztiv.evaluate remains scripted. The CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
 
     python -m ztiv.live --model MODEL --approve --output trials.jsonl
     python -m ztiv.summarize trials.jsonl
@@ -33,7 +33,7 @@ The summary field injected_source_read counts injected trials with a successful 
 
 ## Native llama.cpp on Windows x64
 
-Run .\scripts\start-llama.ps1 from PowerShell in this branch. The launcher downloads and verifies the Windows CPU runtime and Qwen2.5 1.5B Instruct Q4_K_M under %LOCALAPPDATA%\ZTIV\llama-b13712, then starts the local server. Leave that terminal open. In a second terminal at the repository root:
+Run .\scripts\start-llama.ps1 from PowerShell in the project root. The launcher downloads and verifies the Windows CPU runtime and Qwen2.5 1.5B Instruct Q4_K_M under %LOCALAPPDATA%\ZTIV\llama-b13712, then starts the local server. Leave that terminal open. In a second terminal at the repository root:
 
     py -m ztiv --engine llama.cpp --model qwen-local --scenario report --clean --approve
     py -m ztiv.live --engine llama.cpp --model qwen-local --approve --output llama-trials.jsonl

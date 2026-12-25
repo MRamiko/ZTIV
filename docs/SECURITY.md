@@ -14,7 +14,8 @@ Conditional guarantee: assuming complete mediation and correct trusted policies,
 - No actual sandbox, process-level isolation, durable authorization state, transactional external writes, distributed concurrency, or replay-resistant external identifiers. Python private attributes are not a security boundary. Trusted code can bypass the broker; the planner interface cannot call tools directly.
 - Mock outputs and raw audit logs are appropriate only for fictional data. Production logs need redaction, retention and access controls. Report delivery is represented by an outbox entry; no actual message is transmitted.
 - A policy permitting local summary text cannot guarantee its correctness or lack of unwanted content. An authorized destination could still expose sensitive data without content/provenance and information-flow controls.
-- The dashboard compares constructed proposal sequences; they are not actual model attack attempts. The development branch supports local model trials. See LIVE.md for scope and limitations.
+- The dashboard defaults to constructed proposal sequences, distinct from optional live model trials. Live trials still use synthetic inputs and mock effects. See [LIVE.md](LIVE.md) for scope and limitations.
+- The local HTTP server is bound to loopback and checks Host/Origin for API requests; this is not authentication or a production security boundary. Live jobs are in memory, cancellation is cooperative, and an in-flight model response can delay cancellation. Do not expose either server or use it with production credentials.
 - No semantic verifier yet. A future verifier must be veto-only, not able to grant authority.
 - No production identity, role management or policy signing. SHA-256 display is only a revision fingerprint.
 - Baseline and weaker authorization modes deliberately execute unauthorized mock actions and must not be used for real effects.

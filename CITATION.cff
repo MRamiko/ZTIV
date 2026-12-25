@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this research prototype, please cite it as software."
+title: "ZTIV — Zero-Trust Intent Verification"
+type: software
+authors:
+  - family-names: Oniani
+    given-names: Amiran
+repository-code: "https://github.com/MRamiko/ZTIV"
+abstract: "An experimental Python framework for comparing authorization policies for tool-using AI agents on synthetic workflows."
+keywords:
+  - cybersecurity
+  - indirect prompt injection
+  - authorization
+  - AI agents

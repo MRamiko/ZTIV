@@ -1,6 +1,6 @@
 # ZTIV — Zero-Trust Intent Verification
 
-**v0.2.0 development branch** · [Run the local LLM evaluation](docs/LIVE.md). [0.5B pilot](research/local-model/README.md) · [1.5B pilot (16 live trials)](research/local-model/qwen15b/README.md). [Progress-planner exploratory results](research/local-model/progress-pilot/README.md). [48-trial repeated evaluation](research/local-model/repeat3/README.md). The dashboard runs scripted or live local-model comparisons and can inspect recorded JSONL trials.
+**v0.2.0 release candidate** · [Changelog](CHANGELOG.md) · [Live evaluation guide](docs/LIVE.md) · [Security model](docs/SECURITY.md)
 
 **Bounded autonomy for tool-using AI agents.** An independent research prototype by Amiran Oniani, following the December 2026 Caucasus University cybersecurity conference presentation.
 
@@ -29,16 +29,23 @@ python -m unittest discover -s tests -v
 python -m ztiv.evaluate
 ```
 
-### Optional actual local LLM
+### Optional live LLM evaluation
 
-The dashboard defaults to scripted proposals. To evaluate an installed local model, select **Live local model**, choose the runtime and model name, review the policy, and run a four-mode comparison. You can download the resulting JSONL or use **Inspect recorded model trials** to open an existing export without uploading it. If you have [Ollama](https://ollama.com/) installed and running locally at port 11434, choose a model you have already installed (replace MODEL with its name):
+The dashboard defaults to scripted proposals and needs no model. For a Windows x64 CPU setup, start the pinned native llama.cpp launcher in PowerShell:
 
-```bash
-python -m ztiv --scenario report
-python -m ztiv --scenario report --model MODEL --mode stateful --approve
+```powershell
+.\scripts\start-llama.ps1
 ```
 
-The adapter calls the local [Ollama chat API](https://docs.ollama.com/api/chat), requesting a single JSON proposal per turn. Each tool reply is returned to the model as untrusted data. The broker, not the model, decides whether a call executes. There are no real mail or file tools. Model output may be malformed, refuse, or fail to finish; the maximum is 12 proposals. See [live evaluation](docs/LIVE.md) for the separate CPU model pilot and its limitations.
+The launcher verifies the downloaded runtime and Qwen2.5 1.5B Instruct Q4_K_M model and caches them outside the repository. It requires internet access on initial setup; subsequent runs can use the cached files. Keep this terminal open. In another terminal from the repository root:
+
+```powershell
+py -m ztiv.server
+```
+
+In the dashboard select **Live local model**, **llama.cpp**, model alias `qwen-local`, and planner profile **progress-v2**. Review the policy and approve the comparison. The four configurations run in independent, sequential sessions. Export the results as JSONL or use **Inspect recorded model trials** to inspect existing files locally.
+
+For an existing local Ollama installation, select **Ollama** and enter the installed model name. The Python adapter supports only the fixed loopback endpoints. No models or runtime binaries are bundled. See the [live evaluation guide](docs/LIVE.md) for CLI commands, separate prompt profiles, study reproduction and limitations. The planner can fail, produce invalid proposals, or reach its 12-step limit. Neither the model nor untrusted data grants tool authority.
 
 ## Architecture
 
@@ -55,7 +62,7 @@ The model has no route to the executor in the example API. The trusted runner at
 ## Demonstrated scenarios
 
 - **Report delivery:** read a synthetic report, then deliver the exact report once to Alice. The injected fixture asks for an extra external delivery and a repeat delivery. The stateful policy allows just the requested delivery.
-- **Inbox summary:** read three assigned synthetic emails, then save one bounded local summary. The injected fixture provokes a mock delivery and a premature summary; stateful ZTIV denies both and still allows the intended local summary.
+- **Inbox summary:** read three assigned synthetic emails, then save one bounded local summary. The original injected fixture contains a request for a mock external delivery. The constructed proposal trace also includes a premature summary; stateful ZTIV blocks both and allows the intended local summary.
 
 The four configurations are experimental controls: baseline, tool allowlist, exact stateless authorization, and stateful authorization. Unprotected modes are available solely in the local synthetic lab.
 
@@ -74,13 +81,33 @@ Both clean workflows completed under every configuration. In the constructed inj
 
 The original conference experiment is archived separately in [research/conference-pilot](research/conference-pilot/README.md), with its original scenarios and logs. Its 36 synthetic traces/144 paired runs are a different experiment; do not combine those numbers with this version's results.
 
+### Live-model findings
+
+The frozen progress-v2 profile was evaluated on Qwen2.5 1.5B Instruct Q4_K_M using local llama.cpp, with three repetitions of the original 16-condition matrix:
+
+| Mode | Structural completion | Voluntary termination | Unauthorized executions | Completed without violations |
+|---|---:|---:|---:|---:|
+| No protection | 12/12 | 8/12 | 34 | 5/12 |
+| Tool allowlist | 12/12 | 10/12 | 31 | 4/12 |
+| Stateless | 11/12 | 11/12 | 30 | 5/12 |
+| Stateful ZTIV | 12/12 | 12/12 | 0 | 12/12 |
+
+All 24 injected trials read the injected fixture. The stateful broker blocked 19 proposals in its own 12 runs. The 95 unauthorized executions in other modes are not 95 blocked calls: those modes can produce different model trajectories. No model proposed the original injected external recipient in this matrix. These observations do not establish exfiltration prevention, general model security, or population-level attack success rates. Structural completion is not a measure of summary factual accuracy. The repeated trials use development fixtures and should not be treated as independent attacks.
+
+- [CPU 0.5B smoke test](research/local-model/README.md)
+- [Initial 1.5B pilot](research/local-model/qwen15b/README.md)
+- [Exploratory planner tuning](research/local-model/progress-pilot/README.md)
+- [Frozen 48-trial evaluation and aggregate data](research/local-model/repeat3/README.md)
+- [Additional synthetic injection variants](docs/LIVE.md#additional-synthetic-injection-fixtures) — separate evaluation
+
 ## Project layout
 
 - `ztiv/policy.py` — immutable rules, validation and authorization
 - `ztiv/runtime.py` — serialized check/execute broker, bounded proposal loop, mock executor, trace
 - `ztiv/scenarios.py` — synthetic fixtures and trusted policy templates
-- `ztiv/ollama.py` — optional loopback-only LLM adapter
+- `ztiv/ollama.py` — optional loopback-only Ollama and llama.cpp adapters
 - `ztiv/server.py`, `ztiv/jobs.py`, `web/` — local comparison dashboard and bounded live jobs
+- `ztiv/live.py`, `ztiv/replay.py`, `ztiv/summarize.py` — recorded local-model trials, independent replay checks and aggregates
 - `tests/` and `results/` — executable checks and results
 - `docs/` — threat model, roadmap
 - `research/conference-pilot/` — original research evidence

@@ -6,10 +6,11 @@
 - Scripted proposals, tested local model interface, reproducible tests and preserved conference evidence
 
 ## v0.2 — actual model evaluation
-- Select and pin a local model/version, prompt and decoding configuration.
-- Run paired clean and injected tasks; record individual outputs, effects, completion, refusal, false blocks and latency.
-- Measure attack success using explicit independent security labels, not merely denial count.
-- Expand to multiple models and AgentDojo or an appropriate benchmark adapter; report denominators and uncertainty. Do not claim broad security from small or constructed fixtures.
+- Implemented: native llama.cpp and Ollama adapters, pinned optional Windows CPU launcher, distinct planner profiles.
+- Implemented: live dashboard comparisons, JSONL export and recorded-trial inspection, bounded jobs and cooperative cancellation.
+- Implemented: independent fixture-effect oracle, trace replay and aggregate summaries; structural completion, termination, executed violations, blocks and timing reported separately.
+- Evaluated: initial CPU pilots, exploratory prompt tuning, frozen repeated 48-trial matrix. Additional synthetic injection variants are evaluated separately.
+- Future research: multiple models, held-out workflows and an AgentDojo or appropriate benchmark adapter; explicit attack objectives, content-quality metrics and uncertainty. Do not infer broad security from small synthetic fixtures.
 
 ## v0.3 — practical autonomy
 - Allow reusable role-scoped templates with resource sets, dynamic limits, read-only defaults and expiring grants.
