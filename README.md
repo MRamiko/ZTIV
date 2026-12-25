@@ -4,6 +4,8 @@
 
 ZTIV separates an agent's planning decisions from permission to execute tools. A trusted, reviewed policy specifies permitted tool calls, exact resources and recipients, execution dependencies, and usage limits. The agent may plan freely inside that scope; the broker blocks requests outside it. Approval is issued once for a fixed task template, not for each tool call.
 
+See the [dashboard guide](DASHBOARD.md) for the comparison matrix, trace filters, and accessibility checks.
+
 ## Quick start
 
 Requires Python 3.11+; no third-party Python dependencies or keys. From this folder:
@@ -78,11 +80,11 @@ The original conference experiment is archived separately in [research/conferenc
 - `ztiv/ollama.py` — optional loopback-only LLM adapter
 - `ztiv/server.py`, `web/` — local comparison dashboard
 - `tests/` and `results/` — executable checks and results
-- `docs/` — threat model, roadmap, portfolio notes
+- `docs/` — threat model, roadmap
 - `research/conference-pilot/` — original research evidence
 
 ## Status and next steps
 
-This is a research/portfolio prototype, not a security product. It uses predefined policies rather than general-purpose natural language intent compilation, in-memory mock tools, and an in-process broker rather than an enforced OS sandbox. It does not prove protection against all prompt injection. See the [security model](docs/SECURITY.md) and [roadmap](docs/ROADMAP.md).
+This is a research prototype, not a security product. It uses predefined policies rather than general-purpose natural language intent compilation, in-memory mock tools, and an in-process broker rather than an enforced OS sandbox. It does not prove protection against all prompt injection. See the [security model](docs/SECURITY.md) and [roadmap](docs/ROADMAP.md).
 
 Do not connect real accounts, secrets or privileged tools to this version. Read the conference pilot's references for related research and attribution.

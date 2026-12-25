@@ -1,6 +1,6 @@
 # Engineering and research roadmap
 
-## v0.1 — local portfolio proof of concept (this repository)
+## v0.1 — local proof of concept (this repository)
 - Fixed intent graph, session scope, exact parameters, prerequisites and action counts
 - Bounded planner loop with mock execution, audit trace and comparison UI
 - Scripted proposals, tested local model interface, reproducible tests and preserved conference evidence
@@ -23,5 +23,3 @@
 - Add authenticated policy revisions, protected audit logs and content provenance controls.
 - Test against bypass, conflict and malicious tool replies; use only authorized test environments.
 
-## Public portfolio release checklist
-Review code, historical research material and attribution before choosing to publish it. Add an appropriate license, a screenshot or demonstration recording, exact environment requirements, CI results and a limitations section. Do not commit tokens, personal messages or real enterprise data.

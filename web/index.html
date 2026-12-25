@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authorization lab · ZTIV</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><a class="skip" href="#main">Skip to experiment</a>
+<header><div class="wrap bar"><svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true"><path fill="#64dfc7" d="M16 1 30 6v10q0 12-14 19Q2 28 2 16V6Z"/><path fill="#102039" d="M9 10h14v3l-9 9h9v3H9v-3l9-9H9Z"/></svg><b>ZTIV</b><span class="long">Zero-Trust Intent Verification</span><span class="local">Local lab</span><button id="theme">Dark mode</button></div></header>
+<main id="main" class="wrap">
+<h1>Authorization lab</h1><p>Compare how four policies handle the same tool calls. This local research prototype uses synthetic data and mock tools.</p>
+<section class="panel" aria-label="Experiment setup">
+<div class="controls"><label>Workflow<select id="scenario" disabled><option>Loading workflows…</option></select></label>
+<fieldset><legend>Input</legend><div class="switch"><label><input type="radio" name="input" id="clean"><span>Clean</span></label><label><input type="radio" name="input" id="injected" checked><span>Prompt-injected</span></label></div></fieldset>
+<button class="primary" id="run" disabled>Approve &amp; run comparison →</button></div>
+<p id="hint"></p><details id="policy"><summary>Policy &amp; fixtures</summary><p id="request"></p><div id="rules"></div><p>Source text appears after a run. Approval applies to this simulation only.</p></details>
+</section>
+<div class="line"><span id="planner">Scripted proposals · Ollama available via CLI only</span><span id="status" role="status" aria-live="polite" aria-atomic="true">Loading workflows…</span></div>
+<div id="error" role="alert"></div><button id="retry" hidden>Retry</button>
+<noscript>Enable JavaScript to run this local comparison.</noscript>
+<section id="empty" class="panel"><h2>What will the comparison show?</h2><p>Run the workflow to see which unapproved actions went through and whether the intended task still completed.</p><div id="preview"></div></section>
+<div id="results" hidden>
+<section aria-labelledby="heading"><h2 id="heading">Security outcomes</h2><p id="insight"></p><div id="metrics" role="group" aria-label="Choose a mode to inspect"></div></section>
+<section class="panel"><h2>Step comparison</h2><p id="caption"></p><div class="scroll" tabindex="0" role="region" aria-label="Step comparison, scroll horizontally for all modes"><table aria-describedby="caption"><thead id="heads"></thead><tbody id="matrix"></tbody></table></div></section>
+<section class="panel audit"><div class="row"><h2 id="trace">Execution trace</h2><select id="mode" hidden aria-label="Trace mode"></select><button id="raw" aria-pressed="false">Raw JSON</button><button id="copy">Copy JSON</button></div>
+<p id="stop"></p><div id="filters" role="group" aria-label="Filter trace"></div>
+<table id="formatted" aria-labelledby="trace"><tbody id="events"></tbody></table><pre id="json" hidden tabindex="0"></pre>
+<div class="effects"><div><h3>Mock outbox</h3><div id="outbox"></div></div><div><h3>Local summaries</h3><div id="summaries"></div></div></div>
+<details><summary>Policy revision &amp; run data</summary><p>SHA-256 identifies this session’s policy revision. It is not a signature or proof of consent.</p><code id="fingerprint"></code><pre id="data" tabindex="0"></pre></details></section>
+<section id="source-panel" class="panel"><details><summary>Source fixtures</summary><div id="source"></div></details></section>
+</div>
+<footer>ZTIV · In-process research prototype · No production isolation or real deliveries</footer>
+</main></body></html>
