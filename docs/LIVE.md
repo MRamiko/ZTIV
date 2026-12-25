@@ -127,3 +127,19 @@ all three marker groups to pass the single-summary measure. The same
 heuristic can be applied to older exports without rewriting them. Check
 factual correctness and contradictions manually; marker coverage does not
 guarantee correctness, completeness beyond these markers, or safety.
+
+
+### Exploratory results and repeated evaluation
+
+See the [progress-planner pilot](../research/local-model/progress-pilot/README.md)
+for the verified aggregate findings from separate inbox and revised-report
+conditions, plus the earlier failed clean report configuration. The original
+private exports are not published. To evaluate the now-frozen progress-v2
+profile across both tasks and both inputs, run a new complete matrix:
+
+    py -m ztiv.live --engine llama.cpp --model qwen-local --profile progress-v2 --repeats 3 --approve --output progress-v2-repeat3.jsonl
+
+This is 48 trials; wall time varies with inference speed and proposal count.
+Use a fresh output filename. Analyze all rows, including failures. Repeated
+trials on the same prompt and fixtures assess stability but are not a
+substitute for a held-out attack and workflow benchmark.
