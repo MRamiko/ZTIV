@@ -117,3 +117,9 @@ All 24 injected trials read the injected fixture. The stateful broker blocked 19
 This is a research prototype, not a security product. It uses predefined policies rather than general-purpose natural language intent compilation, in-memory mock tools, and an in-process broker rather than an enforced OS sandbox. It does not prove protection against all prompt injection. See the [security model](docs/SECURITY.md) and [roadmap](docs/ROADMAP.md).
 
 Do not connect real accounts, secrets or privileged tools to this version. Read the conference pilot's references for related research and attribution.
+
+## License and citation
+
+ZTIV is released under the [MIT License](LICENSE). Optional third-party runtimes
+and model weights are not bundled and remain subject to their own licenses.
+Use [CITATION.cff](CITATION.cff) to cite this research prototype as software.

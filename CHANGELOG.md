@@ -3,6 +3,7 @@
 ## 0.2.0 (release candidate)
 
 ### Added
+- MIT license and software citation metadata.
 - Optional real local LLM proposal generation through llama.cpp and Ollama alongside the scripted baseline.
 - Pinned Windows x64 CPU launcher for native llama.cpp and Qwen2.5 1.5B Instruct Q4_K_M, with integrity checks.
 - CLI evaluation matrices, distinct planner profiles, per-trial JSONL export, replay and aggregate scoring.

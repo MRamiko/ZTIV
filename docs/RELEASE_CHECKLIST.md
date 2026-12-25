@@ -6,9 +6,9 @@
 - [x] Python unit/integration tests and dashboard JS regression checks pass locally.
 - [x] Frozen original-fixture 48-trial evaluation replays and reproduces published aggregates.
 - [x] The operator reports the live local-model dashboard works on Windows.
-- [ ] Review the new Windows and Ubuntu CI jobs.
+- [x] Reviewed the candidate CI jobs: Ubuntu Python 3.11 and 3.12, Windows Python 3.12 passed.
 - [ ] Replay the additional 16-trial injection-variant matrix, inspect all failures and publish aggregate-only findings.
-- [ ] Confirm the project license and attribution.
+- [x] MIT license confirmed by the author and included, with attribution.
 - [ ] Confirm release version, citation version/date and final changelog, then merge and tag the stable release.
 
 For manual accessibility and visual review see [DASHBOARD.md](../DASHBOARD.md).

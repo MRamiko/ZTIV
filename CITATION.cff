@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this research prototype, please cite it as software."
 title: "ZTIV — Zero-Trust Intent Verification"
 type: software
+license: MIT
 authors:
   - family-names: Oniani
     given-names: Amiran
