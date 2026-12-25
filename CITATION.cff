@@ -3,6 +3,8 @@ message: "If you use this research prototype, please cite it as software."
 title: "ZTIV — Zero-Trust Intent Verification"
 type: software
 license: MIT
+version: "0.2.0"
+date-released: "2026-12-25"
 authors:
   - family-names: Oniani
     given-names: Amiran

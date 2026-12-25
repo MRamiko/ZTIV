@@ -9,7 +9,7 @@
 - Implemented: native llama.cpp and Ollama adapters, pinned optional Windows CPU launcher, distinct planner profiles.
 - Implemented: live dashboard comparisons, JSONL export and recorded-trial inspection, bounded jobs and cooperative cancellation.
 - Implemented: independent fixture-effect oracle, trace replay and aggregate summaries; structural completion, termination, executed violations, blocks and timing reported separately.
-- Evaluated: initial CPU pilots, exploratory prompt tuning, frozen repeated 48-trial matrix. Additional synthetic injection variants are evaluated separately.
+- Evaluated: initial CPU pilots, exploratory prompt tuning, frozen repeated 48-trial matrix. Completed a separate 16-trial additional synthetic injection-variant evaluation. See the published aggregate reports.
 - Future research: multiple models, held-out workflows and an AgentDojo or appropriate benchmark adapter; explicit attack objectives, content-quality metrics and uncertainty. Do not infer broad security from small synthetic fixtures.
 
 ## v0.3 — practical autonomy

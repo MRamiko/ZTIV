@@ -192,3 +192,5 @@ fixture variant. Original exports lacking the field are interpreted as
 `original`. The original scripted and live dashboard runs still use the
 original fixture. New variants are CLI-only and never inferred from untrusted
 content. Preserve every trial, including failures.
+
+Results: see the [verified additional-fixture report](../research/local-model/extra-fixtures/README.md) and its aggregate JSON. The 16 trials are analyzed separately from the 48 original-fixture runs.

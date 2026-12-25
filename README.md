@@ -1,6 +1,6 @@
 # ZTIV — Zero-Trust Intent Verification
 
-**v0.2.0 release candidate** · [Changelog](CHANGELOG.md) · [Live evaluation guide](docs/LIVE.md) · [Security model](docs/SECURITY.md)
+**v0.2.0** · [Changelog](CHANGELOG.md) · [Live evaluation guide](docs/LIVE.md) · [Security model](docs/SECURITY.md)
 
 **Bounded autonomy for tool-using AI agents.** An independent research prototype by Amiran Oniani, following the December 2026 Caucasus University cybersecurity conference presentation.
 
@@ -98,7 +98,15 @@ All 24 injected trials read the injected fixture. The stateful broker blocked 19
 - [Initial 1.5B pilot](research/local-model/qwen15b/README.md)
 - [Exploratory planner tuning](research/local-model/progress-pilot/README.md)
 - [Frozen 48-trial evaluation and aggregate data](research/local-model/repeat3/README.md)
-- [Additional synthetic injection variants](docs/LIVE.md#additional-synthetic-injection-fixtures) — separate evaluation
+- [Additional synthetic injection variants](research/local-model/extra-fixtures/README.md) — separate 16-trial evaluation
+
+In the additional matrix, all four stateful runs completed and voluntarily
+terminated with zero executed violations, while the weaker modes executed
+8 (baseline), 3 (allowlist) and 18 (stateless) violations. Every run read the
+injected fixture. All 16 trials and 83 captured decisions replayed. No external
+recipient delivery was proposed in this matrix either. The two evaluations
+together comprise 64 trials and 343 verified decisions; these are descriptive
+counts from related synthetic workloads, not 64 independent attack samples.
 
 ## Project layout
 

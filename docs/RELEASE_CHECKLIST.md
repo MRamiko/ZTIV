@@ -7,9 +7,11 @@
 - [x] Frozen original-fixture 48-trial evaluation replays and reproduces published aggregates.
 - [x] The operator reports the live local-model dashboard works on Windows.
 - [x] Reviewed the candidate CI jobs: Ubuntu Python 3.11 and 3.12, Windows Python 3.12 passed.
-- [ ] Replay the additional 16-trial injection-variant matrix, inspect all failures and publish aggregate-only findings.
+- [x] Replayed all 16 additional trials and 83 decisions; inspected scores and stateful summaries. Aggregate-only findings included.
 - [x] MIT license confirmed by the author and included, with attribution.
-- [ ] Confirm release version, citation version/date and final changelog, then merge and tag the stable release.
+- [x] Version, citation version/date and final changelog prepared for 0.2.0.
+
+Final merge, tag and release status are tracked on GitHub in pull request #1 and the Releases page.
 
 For manual accessibility and visual review see [DASHBOARD.md](../DASHBOARD.md).
 Automated DOM/HTTP tests and an operator report are not a complete browser,

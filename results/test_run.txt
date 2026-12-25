@@ -1,7 +1,9 @@
-v0.2.0 release candidate: automated local verification
+v0.2.0: automated local verification
 Python 3.12.16
 Node v24.24.0
 
+test_full_matrix_requires_all_distinct_conditions (test_extra_analysis.ExtraAnalysisTests.test_full_matrix_requires_all_distinct_conditions) ... ok
+test_target_counts_distinguish_proposals_and_effects (test_extra_analysis.ExtraAnalysisTests.test_target_counts_distinguish_proposals_and_effects) ... ok
 test_scripted_contract_and_live_access (test_jobs.HttpTests.test_scripted_contract_and_live_access) ... ok
 test_cancel_and_single_active_job (test_jobs.JobTests.test_cancel_and_single_active_job) ... ok
 test_config_validation (test_jobs.JobTests.test_config_validation) ... ok
@@ -57,7 +59,7 @@ test_new_fixtures_preserve_clean_facts_and_original (test_variants.VariantTests.
 test_variant_trials_replay_and_group_separately (test_variants.VariantTests.test_variant_trials_replay_and_group_separately) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 0.559s
+Ran 55 tests in 0.564s
 
 OK
 
@@ -68,3 +70,5 @@ Live terminal and partial result views passed.
 Fixture-variant separation passed.
 CSS copies: byte-identical.
 Verified 48 captured trials and 260 decisions
+Verified 16 captured trials and 83 decisions
+Both aggregate reports reproduced byte-for-byte.
