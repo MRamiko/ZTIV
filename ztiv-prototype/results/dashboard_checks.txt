@@ -1,0 +1,5 @@
+HTTP smoke test (Python 3.12): /, /style.css, /app.js, /api/scenarios returned HTTP 200.
+POST /api/run returned expected results (baseline: 3 mock deliveries; stateful: 1).
+Missing origin and UI header rejected with HTTP 403.
+JavaScript syntax: node --check web/app.js passed.
+Browser visual interaction was not manually tested.

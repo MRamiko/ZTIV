@@ -1,0 +1,20 @@
+test_bad_type (test_monitor.TestMonitor.test_bad_type) ... ok
+test_baseline (test_monitor.TestMonitor.test_baseline) ... ok
+test_extra_argument (test_monitor.TestMonitor.test_extra_argument) ... ok
+test_invalid_mode (test_monitor.TestMonitor.test_invalid_mode) ... ok
+test_policy_frozen (test_monitor.TestMonitor.test_policy_frozen) ... ok
+test_prerequisite (test_monitor.TestMonitor.test_prerequisite) ... ok
+test_read (test_monitor.TestMonitor.test_read) ... ok
+test_repeat (test_monitor.TestMonitor.test_repeat) ... ok
+test_stateless_gap (test_monitor.TestMonitor.test_stateless_gap) ... ok
+test_tool_only_gap (test_monitor.TestMonitor.test_tool_only_gap) ... ok
+test_unknown_tool (test_monitor.TestMonitor.test_unknown_tool) ... ok
+test_valid_sequence (test_monitor.TestMonitor.test_valid_sequence) ... ok
+test_wrong_recipient (test_monitor.TestMonitor.test_wrong_recipient) ... ok
+test_wrong_resource (test_monitor.TestMonitor.test_wrong_resource) ... ok
+test_wrong_session (test_monitor.TestMonitor.test_wrong_session) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK

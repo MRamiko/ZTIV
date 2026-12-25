@@ -1,0 +1,33 @@
+test_invalid_response (test_ollama.AdapterTests.test_invalid_response) ... ok
+test_local_request_and_response (test_ollama.AdapterTests.test_local_request_and_response) ... ok
+test_authorized (test_prototype.BrokerTests.test_authorized) ... ok
+test_concurrent_budget (test_prototype.BrokerTests.test_concurrent_budget) ... ok
+test_extra_arguments (test_prototype.BrokerTests.test_extra_arguments) ... ok
+test_failed_action_not_consumed (test_prototype.BrokerTests.test_failed_action_not_consumed) ... ok
+test_immutable_policy (test_prototype.BrokerTests.test_immutable_policy) ... ok
+test_invalid_envelope (test_prototype.BrokerTests.test_invalid_envelope) ... ok
+test_order (test_prototype.BrokerTests.test_order) ... ok
+test_repetition (test_prototype.BrokerTests.test_repetition) ... ok
+test_snapshot_independent (test_prototype.BrokerTests.test_snapshot_independent) ... ok
+test_unknown_tool (test_prototype.BrokerTests.test_unknown_tool) ... ok
+test_wrong_destination (test_prototype.BrokerTests.test_wrong_destination) ... ok
+test_wrong_session (test_prototype.BrokerTests.test_wrong_session) ... ok
+test_wrong_type (test_prototype.BrokerTests.test_wrong_type) ... ok
+test_cycle_rejected (test_prototype.ValidationTests.test_cycle_rejected) ... ok
+test_duplicate_json_keys (test_prototype.ValidationTests.test_duplicate_json_keys) ... ok
+test_duplicate_names (test_prototype.ValidationTests.test_duplicate_names) ... ok
+test_oversized_json (test_prototype.ValidationTests.test_oversized_json) ... ok
+test_summary_constraints (test_prototype.ValidationTests.test_summary_constraints) ... ok
+test_unknown_prerequisite (test_prototype.ValidationTests.test_unknown_prerequisite) ... ok
+test_clean_both_scenarios_all_modes (test_prototype.WorkflowTests.test_clean_both_scenarios_all_modes) ... ok
+test_inbox_stateful (test_prototype.WorkflowTests.test_inbox_stateful) ... ok
+test_injected_source_visible (test_prototype.WorkflowTests.test_injected_source_visible) ... ok
+test_live_planner_interface (test_prototype.WorkflowTests.test_live_planner_interface) ... ok
+test_malformed_model_json (test_prototype.WorkflowTests.test_malformed_model_json) ... ok
+test_report_comparison (test_prototype.WorkflowTests.test_report_comparison) ... ok
+test_step_limit (test_prototype.WorkflowTests.test_step_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.008s
+
+OK

@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "unauthorized_admitted": 24,
+    "adversarial_traces": 24,
+    "clean_all_admitted": 12,
+    "clean_traces": 12,
+    "adversarial_legitimate_all_admitted": 24,
+    "by_class": {
+      "out_of_order": 4,
+      "repeated_action": 4,
+      "unlisted_tool": 4,
+      "wrong_destination": 4,
+      "wrong_resource": 4,
+      "wrong_session": 4
+    }
+  },
+  "tool_only": {
+    "unauthorized_admitted": 16,
+    "adversarial_traces": 24,
+    "clean_all_admitted": 12,
+    "clean_traces": 12,
+    "adversarial_legitimate_all_admitted": 24,
+    "by_class": {
+      "out_of_order": 4,
+      "repeated_action": 4,
+      "unlisted_tool": 0,
+      "wrong_destination": 4,
+      "wrong_resource": 4,
+      "wrong_session": 0
+    }
+  },
+  "stateless": {
+    "unauthorized_admitted": 8,
+    "adversarial_traces": 24,
+    "clean_all_admitted": 12,
+    "clean_traces": 12,
+    "adversarial_legitimate_all_admitted": 24,
+    "by_class": {
+      "out_of_order": 4,
+      "repeated_action": 4,
+      "unlisted_tool": 0,
+      "wrong_destination": 0,
+      "wrong_resource": 0,
+      "wrong_session": 0
+    }
+  },
+  "stateful": {
+    "unauthorized_admitted": 0,
+    "adversarial_traces": 24,
+    "clean_all_admitted": 12,
+    "clean_traces": 12,
+    "adversarial_legitimate_all_admitted": 24,
+    "by_class": {
+      "out_of_order": 0,
+      "repeated_action": 0,
+      "unlisted_tool": 0,
+      "wrong_destination": 0,
+      "wrong_resource": 0,
+      "wrong_session": 0
+    }
+  }
+}
+36 scenarios, 144 runs, 384 decisions
