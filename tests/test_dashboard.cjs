@@ -1,0 +1,51 @@
+// Dependency-free logic checks against the same app.js used in the browser.
+// The DOM stand-in exercises parsing and view rendering, not browser layout.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const root = path.resolve(__dirname, "..");
+const read = name => fs.readFileSync(path.join(root, name), "utf8");
+class Element {
+  constructor() { this.children=[]; this.textContent=""; this.value=""; this.hidden=false; this.disabled=false; this.dataset={}; }
+  append(...xs) { this.children.push(...xs); }
+  add(x) { this.append(x); }
+  replaceChildren(...xs) { this.children=xs; }
+  setAttribute() {}
+  querySelectorAll() { return this.children; }
+}
+const elements = new Map();
+const document = {documentElement:new Element(), createElement:()=>new Element(),
+  getElementById:id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);}};
+const sandbox = {document, matchMedia:()=>({matches:false}), localStorage:{getItem:()=>null},
+  Option:class{constructor(label,value){this.label=label;this.value=value;}},
+  setTimeout:()=>0, clearTimeout:()=>{}, AbortController, fetch:()=>new Promise(()=>{})};
+vm.createContext(sandbox);
+vm.runInContext(read("web/app.js"), sandbox);
+const source=process.argv[2] ? fs.readFileSync(process.argv[2],"utf8") :
+  read("research/local-model/report-pilot.jsonl")+"\n"+read("research/local-model/inbox-pilot.jsonl");
+const rows=source.trim().split(/\r?\n/).filter(Boolean).map(JSON.parse);
+sandbox.importSource=source;
+sandbox.scenarioDefinitions=[...new Map(rows.map(({run:r})=>[r.scenario,{id:r.scenario,title:r.scenario,request:"fixture",rules:r.policy.rules}])).values()];
+vm.runInContext("scenarios=scenarioDefinitions", sandbox);
+const parse = input=>{sandbox.input=input;return vm.runInContext("parseRecordings(input)",sandbox);};
+const comparison=parse(source);
+assert.equal(comparison.groups.length,4);
+assert.equal(comparison.trials,16);
+for(const g of comparison.groups) {
+  assert.equal(Object.keys(g.runs).length,4);
+  sandbox.group=g;
+  vm.runInContext('recorded=group; runs=group.runs; render()',sandbox);
+  assert.match(document.getElementById("planner").textContent,/Recorded model trials/);
+  assert.equal(document.getElementById("metrics").children.length,4);
+}
+const partial=parse(JSON.stringify(rows[0]));
+assert.equal(partial.groups.length,0);
+assert.equal(partial.total,1);
+assert.throws(()=>parse(source+"\n"+JSON.stringify(rows[0])),/Duplicate mode/);
+assert.throws(()=>parse("not JSON"),/Trial 1/);
+const bad=structuredClone(rows[0]);bad.completed=!bad.completed;
+assert.throws(()=>parse(JSON.stringify(bad)),/scores do not match/);
+const variant=rows.map(r=>({...r,planner_profile:"structured"}));
+assert.equal(parse(source+"\n"+variant.map(r=>JSON.stringify(r)).join("\n")).groups.length,8);
+console.log("Recorded comparison parsing, partial/duplicate/malformed rejection, score checks, profile isolation and render logic passed.");

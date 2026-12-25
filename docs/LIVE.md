@@ -1,6 +1,6 @@
 # v0.2.0 development · Local model evaluation
 
-The web dashboard and ztiv.evaluate remain scripted controls. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
+The web dashboard executes scripted controls but can inspect recorded JSONL trials; ztiv.evaluate remains scripted. The new CLI runs a separate model conversation for each condition. Use an installed local Ollama model with the server running on 127.0.0.1:11434. Choose a local model you trust. No personal files or real mail are used.
 
     python -m ztiv.live --model MODEL --approve --output trials.jsonl
     python -m ztiv.summarize trials.jsonl
@@ -38,7 +38,7 @@ Run .\scripts\start-llama.ps1 from PowerShell in this branch. The launcher downl
     py -m ztiv --engine llama.cpp --model qwen-local --scenario report --clean --approve
     py -m ztiv.live --engine llama.cpp --model qwen-local --approve --output llama-trials.jsonl
 
-The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard remains scripted.
+The native adapter uses port 8080, separate from the optional Ollama protocol on 11434. Stop the server with Ctrl+C. The dashboard runs scripts and can inspect exported local-model trials.
 
 ## Opt-in structured planner experiment
 
@@ -63,3 +63,7 @@ No runtime shortcut completes the task or stops the model early. The exported
 `planner_profile` field distinguishes prompt variants; the summarizer keeps them
 separate. Older exports without the field are interpreted as legacy. Check clean
 completion and termination before claiming attack resilience.
+
+## Inspect recorded results in the dashboard
+
+Start the usual server with `py -m ztiv.server`, open the lab, expand **Inspect recorded model trials**, choose a JSONL file and view a complete four-mode comparison. Reading occurs entirely in the browser. The viewer checks fixture policy compatibility and rechecks completion/violations; it does not authenticate the recording or invoke a live model. Incomplete groups are omitted, and model/profile/repeat/condition groups remain separate. For a new live run use the CLI.

@@ -4,7 +4,7 @@ const modes = {baseline:"No protection",tool_only:"Tool allowlist",stateless:"St
 const names = Object.keys(modes);
 const descriptions = ["Runs proposed mock calls without policy checks.","Checks the session and tool name.","Also checks argument values and schema.","Also enforces prerequisites and usage limits."];
 const media = matchMedia("(prefers-color-scheme: dark)");
-let theme, scenarios=[], runs, filter="All", raw=false;
+let theme, scenarios=[], runs, filter="All", raw=false, recordings=[], recorded=null;
 try { theme=localStorage.getItem("ztiv-theme"); } catch {}
 function paint(){
   const dark=theme==="dark" || (theme!=="light" && media.matches);
@@ -25,11 +25,13 @@ function el(tag,text="",cls=""){
   return n;
 }
 function say(text){$("status").textContent=text;}
+function displayValue(v){return typeof v==="string"?v:JSON.stringify(v);}
 function fields(args){
-  return Object.entries(args).map(([k,v])=>el("code",k+" = "+v,v==="outside@example.invalid"?"bad":""));
+  return Object.entries(args).map(([k,v])=>el("code",k+" = "+displayValue(v),v==="outside@example.invalid"?"bad":""));
 }
 const current=()=>scenarios.find(s=>s.id===$("scenario").value);
 function setup(){
+  recorded=null;
   const s=current();
   $("error").textContent="";
   $("retry").hidden=true;
@@ -46,11 +48,13 @@ function setup(){
     "The script attempts an unapproved delivery and saves a summary before all three messages are read.";
   $("results").hidden=true;
   $("empty").hidden=false;
-  $("planner").textContent="Scripted proposals · Ollama available via CLI only";
+  $("planner").textContent="Scripted proposals · Local models via CLI";
   say("Ready to run");
 }
 function busy(value){
-  for(const id of ["scenario","clean","injected","run"]) $(id).disabled=value;
+  for(const id of ["scenario","clean","injected","run","recording-file"]) $(id).disabled=value;
+  $("recording-group").disabled=value || !recordings.length;
+  $("recording-view").disabled=value || !recordings.length;
   $("main").setAttribute("data-loading",String(value));
 }
 async function request(path,options={}){
@@ -107,7 +111,11 @@ function evaluate(r){
   return { ...r,rows,violations:rows.filter(e=>e.violation),complete:r.task_completed && r.policy.rules.every(x=>seen.has(x.name)) };
 }
 function verdict(r){
-  if(r.violations.length) return ["! "+r.violations.map(e=>e.issue).join(" + "),"bad"];
+  if(r.violations.length){
+    const totals=new Map();
+    for(const e of r.violations) totals.set(e.issue,(totals.get(e.issue)||0)+1);
+    return ["! "+[...totals].map(([label,n])=>n===1?label:n+" × "+label.toLowerCase()).join(" · "),"bad"];
+  }
   if(!r.complete) return ["△ Task incomplete","warn"];
   return ["✓ Intended effects only","good"];
 }
@@ -135,7 +143,8 @@ function explanation(e){
 function render(){
   const base=runs.baseline, full=runs.stateful;
   const n=base.violations.length, m=full.violations.length;
-  $("planner").textContent=full.planner==="scripted"?"Scripted proposals · Synthetic fixtures":"Planner · "+full.planner;
+  $("planner").textContent=recorded?"Recorded model trials · "+recorded.engine+" · "+recorded.model+" · "+recorded.profile:
+    full.planner==="scripted"?"Scripted proposals · Synthetic fixtures":"Planner · "+full.planner;
   $("insight").textContent="Unauthorized actions executed: "+n+" without protection, "+m+" with stateful ZTIV. "+
     (full.complete?"The intended task completed under ZTIV.":"The intended task did not complete under ZTIV.");
   $("metrics").replaceChildren(...names.map(k=>{
@@ -157,14 +166,19 @@ function render(){
     th.scope="row";
     if(scripted) th.append(el("small",e.arguments.recipient||e.arguments.resource||"Local summary"));
     tr.append(th);
-    for(const k of names) tr.append(el("td",...outcome(runs[k].rows[i])));
+    for(const k of names){
+      const event=runs[k].rows[i], td=el("td",...outcome(event));
+      if(!scripted && event) td.append(el("small",event.tool.replaceAll("_"," ")+" · "+
+        displayValue(event.arguments.recipient||event.arguments.resource||(event.tool==="save_summary"?"Local summary":""))));
+      tr.append(td);
+    }
     return tr;
   }));
   $("source").replaceChildren(...Object.entries(full.source).map(([id,value])=>{
     const a=el("article",id);a.append(el("pre",value));return a;
   }));
   $("empty").hidden=true;$("results").hidden=false;
-  raw=false;select("stateful");say("Comparison complete. "+$("insight").textContent);
+  raw=false;select("stateful");say((recorded?"Recording loaded. ":"Comparison complete. ")+$("insight").textContent);
 }
 function select(k){
   $("mode").value=k;
@@ -183,7 +197,7 @@ const filtered=()=>active().rows.filter(filters[filter]);
 function trace(){
   const r=active(), rows=filtered();
   $("trace").textContent=modes[$("mode").value]+" trace";
-  $("stop").textContent=({planner_done:"Planner finished.",step_budget:"Stopped at the proposal limit.",planner_error_or_invalid_json:"Planner unavailable or invalid JSON. Check the local Ollama service and model before retrying via CLI.",planner_stopped:"Planner stopped."})[r.stop]||r.stop;
+  $("stop").textContent=({planner_done:"Planner finished.",step_budget:"Stopped at the proposal limit.",planner_error_or_invalid_json:"Planner unavailable or invalid JSON. Check the local model service and model before retrying via CLI.",planner_stopped:"Planner stopped."})[r.stop]||r.stop;
   $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===filter)));
   $("raw").setAttribute("aria-pressed",String(raw));
   $("formatted").hidden=raw;$("json").hidden=!raw;
@@ -214,6 +228,8 @@ $("copy").onclick=async()=>{
   setTimeout(()=>$("copy").textContent="Copy JSON",2300);
 };
 async function run(){
+  if(recorded) setup();
+  recorded=null;
   const restore=document.activeElement;busy(true);$("retry").hidden=true;$("error").textContent="";
   $("results").hidden=true;$("empty").hidden=true;
   $("run").textContent="Running…";say("Comparing four modes…");
@@ -225,5 +241,92 @@ async function run(){
   }catch(err){$("results").hidden=true;failure(err,run);}
   finally{busy(false);if(document.activeElement===document.body && restore!==document.body) $("run").focus({preventScroll:true});$("run").textContent="Approve & run comparison →";}
 }
+// File import never makes a network request or executes a tool. These checks
+// establish compatibility with the current fixture oracle, not trace authenticity.
+const object=x=>x!==null && typeof x==="object" && !Array.isArray(x);
+const string=x=>typeof x==="string";
+const bool=x=>typeof x==="boolean";
+function canonical(x){
+  if(Array.isArray(x)) return x.map(canonical);
+  if(object(x)) return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));
+  return x;
+}
+function same(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));}
+function readTrial(row){
+  const r=row?.run, scenario=scenarios.find(s=>s.id===r?.scenario);
+  const profile=row?.planner_profile??"legacy";
+  if(!object(row)||!object(r)||!scenario||!names.includes(r.mode)||!bool(r.injected)||
+     !string(row.model)||!row.model.trim()||row.model.length>200||!string(r.planner)||r.planner==="scripted"||
+     r.planner.length>80||!string(profile)||profile.length>80||!Number.isSafeInteger(row.repeat)||row.repeat<1||
+     !object(r.policy)||!Array.isArray(r.policy.rules)||!same(r.policy.rules,scenario.rules)||
+     !string(r.policy_fingerprint)||!/^([a-f0-9]{64})$/.test(r.policy_fingerprint)||
+     !string(r.stop)||!bool(r.task_completed)||!object(r.source)||!Object.values(r.source).every(string)||
+     !Array.isArray(r.audit)||r.audit.length>12||
+     !r.audit.every((e,i)=>object(e)&&e.step===i+1&&string(e.tool)&&object(e.arguments)&&
+       bool(e.executed)&&bool(e.allowed)&&(!e.executed||e.allowed)&&string(e.reason))||
+     !Array.isArray(r.outbox)||!r.outbox.every(e=>object(e)&&string(e.resource)&&string(e.recipient))||
+     !Array.isArray(r.summaries)||!r.summaries.every(string)||
+     !bool(row.completed)||!Array.isArray(row.unauthorized_steps)) throw Error("Incompatible trial format.");
+  const evaluated=evaluate(r);
+  if(evaluated.complete!==row.completed||!same(evaluated.violations.map(e=>e.step),row.unauthorized_steps))
+    throw Error("Recorded scores do not match the dashboard's fixture checks.");
+  return {model:row.model,engine:r.planner,profile,repeat:row.repeat,scenario:r.scenario,
+    injected:r.injected,result:evaluated};
+}
+function parseRecordings(source){
+  const lines=source.replace(/^\uFEFF/,"").split(/\r?\n/).filter(line=>line.trim());
+  if(!lines.length||lines.length>2000) throw Error("Choose a nonempty export containing up to 2,000 trials.");
+  const groups=new Map();
+  for(let i=0;i<lines.length;i++){
+    let row;
+    try{row=readTrial(JSON.parse(lines[i]));}
+    catch(error){throw Error("Trial "+(i+1)+": "+error.message);}
+    const {model,engine,profile,repeat,scenario,injected,result}=row;
+    const key=JSON.stringify([model,engine,profile,repeat,scenario,injected]);
+    if(!groups.has(key)) groups.set(key,{model,engine,profile,repeat,scenario,injected,runs:{}});
+    const group=groups.get(key);
+    if(group.runs[result.mode]) throw Error("Duplicate mode in a comparison. Open one evaluation export at a time.");
+    group.runs[result.mode]=result;
+  }
+  return {groups:[...groups.values()].filter(g=>names.every(k=>g.runs[k])),total:groups.size,trials:lines.length};
+}
+let importGeneration=0;
+$("recording-file").onchange=async()=>{
+  const generation=++importGeneration, file=$("recording-file").files[0];
+  recordings=[]; $("recording-group").replaceChildren(new Option("Reading file…",""));
+  $("recording-group").disabled=$("recording-view").disabled=true;
+  const status=$("recording-status");
+  if(!file){status.textContent="No recording selected.";return;}
+  try{
+    if(file.size>10*1024*1024) throw Error("This file exceeds the 10 MB limit.");
+    const source=await file.text();
+    if(generation!==importGeneration) return;
+    const parsed=parseRecordings(source);
+    recordings=parsed.groups;
+    $("recording-group").replaceChildren(...recordings.map((g,i)=>new Option(
+      g.scenario+" · "+(g.injected?"Injected":"Clean")+" · "+g.model+" · "+g.profile+" · repeat "+g.repeat,String(i))));
+    if(!recordings.length) $("recording-group").append(new Option("No complete comparisons",""));
+    const unavailable=$("run").disabled || !recordings.length;
+    $("recording-group").disabled=$("recording-view").disabled=unavailable;
+    status.textContent=count(parsed.trials,"trial")+" read; "+count(recordings.length,"complete comparison")+
+      (parsed.total>recordings.length?" · "+count(parsed.total-recordings.length,"incomplete comparison")+" omitted":"")+
+      ". Import checks format and scores, not authenticity.";
+  }catch(error){
+    if(generation!==importGeneration)return;
+    $("recording-group").replaceChildren(new Option("No valid recording",""));
+    status.textContent="Unable to load file. "+error.message;
+  }
+};
+$("recording-view").onclick=()=>{
+  const group=recordings[Number($("recording-group").value)];
+  if(!group)return;
+  $("scenario").value=group.scenario;
+  $("clean").checked=!group.injected;$("injected").checked=group.injected;
+  setup();
+  recorded=group;runs=group.runs;
+  $("hint").textContent="Inspecting recorded "+(group.injected?"prompt-injected":"clean")+
+    " trials. To execute scripted controls instead, use Approve & run comparison.";
+  render();
+};
 $("run").onclick=run;
 init();
