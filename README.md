@@ -8,6 +8,10 @@ ZTIV separates an agent's planning decisions from permission to execute tools. A
 
 See the [dashboard guide](DASHBOARD.md) for the comparison matrix, trace filters, and accessibility checks.
 
+## Contributing
+
+Try the local demo below, then pick a [first issue](https://github.com/MRamiko/ZTIV/labels/good%20first%20issue) or browse [all open tasks](https://github.com/MRamiko/ZTIV/issues). The [contributor guide](CONTRIBUTING.md) explains how to claim work and run checks. Please [report security concerns privately](SECURITY.md).
+
 ## Quick start
 
 Requires Python 3.11+; no third-party Python dependencies or keys. From this folder:
