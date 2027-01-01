@@ -130,6 +130,10 @@ This is a research prototype, not a security product. It uses predefined policie
 
 Do not connect real accounts, secrets or privileged tools to this version. Read the conference pilot's references for related research and attribution.
 
+## External Discussions
+
+In [Microsoft Agent Governance Toolkit RFC #4791](https://github.com/microsoft/agent-governance-toolkit/issues/4791), ZTIV’s [test vectors](https://github.com/microsoft/agent-governance-toolkit/issues/4791#issuecomment-8286019159) illustrate how a blocked action can retain its approval until its prerequisites succeed. The [RFC author highlighted this retry case](https://github.com/microsoft/agent-governance-toolkit/issues/4791#issuecomment-8286754899) and plans to use the vectors as a starting point for a follow-up on dependent items. The current RFC covers independent items.
+
 ## License and citation
 
 ZTIV is released under the [MIT License](LICENSE). Optional third-party runtimes
