@@ -439,13 +439,18 @@ function readTrial(row){
     injected:r.injected,result:evaluated};
 }
 function parseRecordings(source){
-  const lines=source.replace(/^\uFEFF/,"").split(/\r?\n/).filter(line=>line.trim());
+  const lines=source.replace(/^\uFEFF/,"").split(/\r?\n/)
+    .map((text,i)=>({text,number:i+1})).filter(line=>line.text.trim());
   if(!lines.length||lines.length>2000) throw Error("Choose a nonempty export containing up to 2,000 trials.");
   const groups=new Map();
   for(let i=0;i<lines.length;i++){
     let row;
-    try{row=readTrial(JSON.parse(lines[i]));}
-    catch(error){throw Error("Trial "+(i+1)+": "+error.message);}
+    const at="Trial "+(i+1)+" (file line "+lines[i].number+"): ";
+    let parsed;
+    // JSON.parse messages can quote the row, so they are not shown.
+    try{parsed=JSON.parse(lines[i].text);}catch{throw Error(at+"Invalid JSON.");}
+    try{row=readTrial(parsed);}
+    catch(error){throw Error(at+error.message);}
     const {model,engine,profile,variant,repeat,scenario,injected,result}=row;
     const key=JSON.stringify([model,engine,profile,variant,repeat,scenario,injected]);
     if(!groups.has(key)) groups.set(key,{model,engine,profile,variant,repeat,scenario,injected,runs:{}});

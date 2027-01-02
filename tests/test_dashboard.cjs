@@ -44,6 +44,17 @@ assert.equal(partial.groups.length,0);
 assert.equal(partial.total,1);
 assert.throws(()=>parse(source+"\n"+JSON.stringify(rows[0])),/Duplicate mode/);
 assert.throws(()=>parse("not JSON"),/Trial 1/);
+const first=JSON.stringify(rows[0]);
+for(const eol of ["\n","\r\n"]) {
+  // Two blank lines precede the second trial, so it sits on physical line 4.
+  const secret="private-row-text";
+  assert.throws(()=>parse([first,""," ",secret].join(eol)),error=>{
+    assert.match(error.message,/^Trial 2 \(file line 4\): Invalid JSON\.$/);
+    assert.ok(!error.message.includes(secret));
+    return true;
+  });
+  assert.throws(()=>parse(["",first,"","{}"].join(eol)),/^Error: Trial 2 \(file line 4\): /);
+}
 const bad=structuredClone(rows[0]);bad.completed=!bad.completed;
 assert.throws(()=>parse(JSON.stringify(bad)),/scores do not match/);
 const variant=rows.map(r=>({...r,planner_profile:"structured"}));
